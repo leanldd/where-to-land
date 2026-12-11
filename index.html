@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>落点 Where to Land</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+ --asphalt:#10151c;--asphalt2:#161e28;--panel:#1b2531;--line:#2c3a4a;
+ --signal:#f2c230;--tram:#2e9e7b;--brick:#c4503c;--dai:#3d7ea6;
+ --ink:#eef3f8;--mut:#9fb0c1;--dim:#6d8095;
+ --cool:#e9eef3;--cool2:#d7e0e9;--coolink:#16202b;--coolmut:#54677a;
+ --accent:var(--signal);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--asphalt);color:var(--ink);
+ font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select{font:inherit}
+button{cursor:pointer;min-height:40px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.cond{font-family:"Barlow Condensed","Noto Sans SC",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+/* ---------- shared night-map backdrop ---------- */
+.mapbg{position:relative;overflow:hidden;background:
+ radial-gradient(900px 600px at 50% 30%,#1a2432 0%,var(--asphalt) 62%)}
+.mapbg svg.grid{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+.langtog{position:absolute;top:14px;right:16px;z-index:5;display:flex;gap:0;border:1px solid var(--line)}
+.langtog button{background:transparent;color:var(--mut);border:0;padding:6px 12px;font-size:13px;min-height:36px}
+.langtog button.on{background:var(--signal);color:#141a21;font-weight:700}
+/* ---------- entry ---------- */
+#entry{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;padding:64px 20px 48px}
+.pinwrap{height:190px;display:flex;align-items:flex-start;justify-content:center}
+.pin{animation:drop 1.1s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes drop{0%{transform:translateY(-70px);opacity:0}60%{opacity:1}100%{transform:translateY(0)}}
+.pin .ring{transform-origin:60px 60px;animation:pulse 2.6s ease-out 1.1s infinite}
+@keyframes pulse{0%{opacity:.9;transform:scale(.82)}100%{opacity:0;transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){.pin,.pin .ring{animation:none}}
+.routeline{width:min(560px,86vw);margin:6px auto 2px}
+#entry h1{font-size:clamp(64px,15vw,104px);font-weight:900;letter-spacing:.18em;margin:10px 0 2px;text-indent:.18em;line-height:1.05}
+#entry .en-name{color:var(--signal);font-size:clamp(17px,4.4vw,24px);font-weight:600;letter-spacing:.52em;text-indent:.52em}
+#entry .tag{color:#c3d2e0;font-size:clamp(16px,4.4vw,21px);margin:26px 0 34px;letter-spacing:.04em}
+.bigbtn{background:var(--signal);color:#141a21;border:0;font-weight:900;font-size:21px;letter-spacing:.1em;
+ padding:18px 64px;min-height:60px;box-shadow:0 10px 34px rgba(242,194,48,.22)}
+.bigbtn:hover{background:#ffd34d}
+.bigbtn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tram);outline-offset:2px}
+/* ---------- app shell ---------- */
+#app{display:none}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(16,21,28,.94);backdrop-filter:blur(8px);
+ border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px 16px}
+.topbar .brand{font-weight:900;letter-spacing:.2em;font-size:19px;white-space:nowrap}
+.topbar .brand span{color:var(--signal);font-size:12px;letter-spacing:.3em;margin-left:8px}
+.steps{display:flex;gap:2px;margin-left:auto;overflow:hidden}
+.steps button{background:none;border:0;color:var(--dim);font-size:13px;padding:8px 9px;white-space:nowrap;border-bottom:3px solid transparent}
+.steps button.on{color:var(--ink);border-bottom-color:var(--signal);font-weight:700}
+.topbar .langtog{position:static}
+.wrap{max-width:1120px;margin:0 auto;padding:26px 18px 70px}
+.step{display:none}.step.on{display:block;animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.step.on{animation:none}}
+.kicker{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.34em;margin:0 0 8px}
+h2{font-size:clamp(28px,6vw,42px);font-weight:900;letter-spacing:.03em;margin:0 0 10px;line-height:1.2}
+.lede{color:var(--mut);max-width:640px;line-height:1.75;margin:0 0 26px;font-size:15.5px}
+.navrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{background:var(--signal);color:#141a21;border:0;font-weight:900;padding:14px 34px;font-size:16px;letter-spacing:.06em}
+.btn:hover{background:#ffd34d}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--mut)}
+.btn.small{padding:9px 18px;font-size:14px}
+/* ---------- brand step ---------- */
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.preset{background:var(--asphalt2);border:0;color:var(--ink);text-align:left;padding:20px 20px 18px;position:relative;min-height:118px}
+.preset .no{font-family:"IBM Plex Mono",monospace;color:var(--dim);font-size:12px;letter-spacing:.2em}
+.preset h3{margin:8px 0 6px;font-size:19px;font-weight:900;letter-spacing:.02em}
+.preset p{margin:0;color:var(--mut);font-size:13.5px;line-height:1.65}
+.preset .dot{position:absolute;top:18px;right:18px;width:14px;height:14px;border:2px solid var(--dim);border-radius:50%}
+.preset.on{background:#212e3d;box-shadow:inset 0 0 0 2px var(--signal)}
+.preset.on .dot{background:var(--signal);border-color:var(--signal)}
+.custom{margin-top:34px;background:var(--cool);color:var(--coolink);padding:26px 24px 22px}
+.custom h3{margin:0 0 4px;font-size:21px;font-weight:900}
+.custom .sub{color:var(--coolmut);font-size:14px;margin:0 0 20px;line-height:1.7}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px 22px}
+.field label{display:block;font-size:12.5px;font-weight:700;letter-spacing:.14em;color:var(--coolmut);margin-bottom:8px}
+.field select,.field input[type=number],.field input[type=text]{width:100%;padding:11px 12px;border:1.5px solid #aebfcf;background:#fff;color:var(--coolink);border-radius:0;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid #aebfcf;background:#fff;color:var(--coolink);padding:8px 14px;font-size:14px;min-height:40px}
+.chip.on{background:var(--coolink);color:#fff;border-color:var(--coolink)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:40px;height:40px;border:2px solid #aebfcf;padding:0;position:relative}
+.sw.on{border-color:var(--coolink);box-shadow:0 0 0 2px #fff,0 0 0 4.5px var(--coolink)}
+.echo{margin-top:22px;border-top:2px dashed #aebfcf;padding-top:16px;font-size:15px;line-height:1.85}
+.echo b{background:var(--signal);padding:1px 7px}
+/* ---------- results ---------- */
+.cityrow{display:flex;gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:0}
+.cityrow button{flex:1;background:var(--asphalt2);color:var(--mut);border:0;padding:16px 10px;font-size:18px;font-weight:900;letter-spacing:.14em}
+.cityrow button small{display:block;font-size:11px;font-weight:500;letter-spacing:.3em;color:var(--dim);margin-top:3px}
+.cityrow button.on{background:var(--accent);color:#141a21}
+.cityrow button.on small{color:#3d4652}
+.mapbox{border:1px solid var(--line);border-top:0;background:radial-gradient(800px 420px at 50% 40%,#1a2432,#121922 70%);position:relative}
+.mapbox svg{display:block;width:100%;height:auto}
+.mapnote{position:absolute;right:12px;top:8px;color:var(--dim);font-size:11.5px;letter-spacing:.12em}
+.node{cursor:pointer}
+.node text{fill:var(--mut);font-size:15px;font-weight:700}
+.node .fit{font-family:"IBM Plex Mono",monospace;font-size:12px;fill:var(--dim)}
+.node.lit text{fill:var(--ink)}
+.node.dimmed{opacity:.42}
+.verdict{margin:22px 0 6px;font-size:clamp(19px,4.6vw,26px);font-weight:900;line-height:1.5}
+.verdict .hl{color:var(--accent)}
+.hypo{color:var(--dim);font-size:13px;margin:0 0 20px;line-height:1.7}
+.ranklist{border-top:1px solid var(--line)}
+.stop{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;
+ background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:18px 6px;position:relative}
+.stop:hover{background:#182231}
+.stop .rail{position:relative;text-align:center}
+.stop .rail:before{content:"";position:absolute;left:50%;top:-19px;bottom:-19px;width:3px;background:var(--line);transform:translateX(-50%)}
+.stop:first-child .rail:before{top:50%}
+.stop:last-child .rail:before{bottom:50%}
+.stop .ball{position:relative;width:34px;height:34px;border-radius:50%;border:3px solid var(--dim);background:var(--asphalt);
+ display:inline-flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+.stop.good .ball{border-color:var(--accent);color:var(--accent)}
+.stop.vetoed{opacity:.55}
+.stop h3{margin:0 0 6px;font-size:18.5px;font-weight:900;line-height:1.35}
+.stop .tagrow{display:block;margin-bottom:6px}
+.stop .tagrow .tag{margin:0 6px 0 0}
+.stop .meta{color:var(--mut);font-size:13.5px;line-height:1.65}
+.stop .scores{text-align:right}
+.stop .idx{font-family:"IBM Plex Mono",monospace;font-size:27px;font-weight:600;line-height:1}
+.stop .idxlab{color:var(--dim);font-size:11px;letter-spacing:.2em;margin-top:4px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2.5px 9px;letter-spacing:.08em;vertical-align:2px;margin-left:8px}
+.tag.visit{background:var(--tram);color:#fff}
+.tag.land{background:var(--signal);color:#141a21}
+.tag.no{background:#33445a;color:#b9c9da}
+.tag.veto{background:var(--brick);color:#fff}
+.tag.rent-tight{background:#7a5a12;color:#ffe1a1}
+.tag.rent-unknown{background:#33445a;color:#b9c9da}
+.tag.rent-ok{background:#1d4a3a;color:#9fe3c8}
+.tag.rent-unaffordable{background:var(--brick);color:#fff}
+.weights{margin-top:30px;border:1px solid var(--line);padding:20px 22px;background:var(--asphalt2)}
+.weights h3{margin:0 0 4px;font-size:17px;font-weight:900}
+.weights p{color:var(--mut);font-size:13.5px;margin:0 0 16px;line-height:1.7}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 26px}
+.wrow{display:grid;grid-template-columns:1fr 110px 34px;align-items:center;gap:10px;font-size:14px}
+.wrow output{font-family:"IBM Plex Mono",monospace;text-align:right}
+input[type=range]{accent-color:var(--signal);width:100%;min-height:36px}
+/* ---------- detail ---------- */
+.detail{background:var(--cool);color:var(--coolink);padding:28px 26px 24px;margin-top:8px}
+.detail .seg{color:var(--coolmut);font-size:13.5px;letter-spacing:.06em;margin:0 0 6px}
+.detail h3{font-size:clamp(24px,5.4vw,34px);font-weight:900;margin:0 0 8px;line-height:1.3}
+.detail .typo{color:#33465c;font-size:15px;line-height:1.75;margin:0 0 20px;max-width:680px}
+.dscores{display:flex;gap:0;border:2px solid var(--coolink);margin-bottom:22px;flex-wrap:wrap}
+.dscores div{flex:1;min-width:110px;padding:14px 16px;border-right:1px solid #aebfcf}
+.dscores div:last-child{border-right:0}
+.dscores .v{font-family:"IBM Plex Mono",monospace;font-size:32px;font-weight:600;line-height:1}
+.dscores .l{font-size:12px;letter-spacing:.18em;color:var(--coolmut);margin-top:6px;font-weight:700}
+.dcols{display:grid;grid-template-columns:1fr 1fr;gap:8px 36px}
+@media(max-width:680px){.dcols{grid-template-columns:1fr}}
+.detail h4{font-size:13px;letter-spacing:.26em;margin:18px 0 10px;color:#33465c}
+.detail ul{margin:0;padding-left:19px;line-height:1.85;font-size:14.5px}
+.rentbox{border-left:5px solid var(--signal);background:#fff;padding:14px 18px;font-size:14.5px;line-height:1.8;margin-top:6px}
+.rentbox.bad{border-left-color:var(--brick)}
+.rentbox .src{color:var(--coolmut);font-size:12.5px;display:block;margin-top:6px;line-height:1.7}
+.dimbar{display:grid;grid-template-columns:118px 1fr 30px;gap:10px;align-items:center;font-size:13.5px;padding:3.5px 0}
+.dimbar .track{height:9px;background:var(--cool2);position:relative}
+.dimbar .fill{position:absolute;inset:0 auto 0 0;background:var(--dai)}
+.dimbar.weak .fill{background:var(--brick)}
+.dimbar .val{font-family:"IBM Plex Mono",monospace;text-align:right}
+.dimbar .wt{color:var(--coolmut);font-size:11.5px}
+.evidence{color:#33465c;font-size:13.5px;line-height:1.85;border-top:1.5px dashed #aebfcf;margin-top:20px;padding-top:14px}
+/* ---------- compare ---------- */
+.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:680px){.cmpgrid{grid-template-columns:1fr}}
+.cmpcol{border:1px solid var(--line);background:var(--asphalt2);padding:18px}
+.cmpcol select{width:100%;padding:11px;background:var(--asphalt);color:var(--ink);border:1.5px solid var(--line);min-height:46px;font-weight:700}
+.cmprow{display:grid;grid-template-columns:30px 1fr auto;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);align-items:center;font-size:14.5px}
+.cmprow:last-child{border-bottom:0}
+.cmprow .r{font-family:"IBM Plex Mono",monospace;color:var(--dim)}
+.cmprow .v{font-family:"IBM Plex Mono",monospace}
+.cmprow small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.flip{color:var(--signal);font-weight:700}
+/* ---------- field ---------- */
+.fieldlist{display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}
+.fitem{background:var(--asphalt2);padding:0}
+.fitem label{display:flex;gap:14px;padding:17px 18px;cursor:pointer;align-items:flex-start;min-height:56px}
+.fitem input{width:22px;height:22px;accent-color:var(--tram);margin-top:2px;flex:none}
+.fitem b{display:block;font-size:15.5px;margin-bottom:3px}
+.fitem span{color:var(--mut);font-size:13.5px;line-height:1.65}
+.fitem.done{background:#17281f}
+.confbar{margin:24px 0 4px}
+.confbar .track{height:14px;background:#243145;position:relative}
+.confbar .fill{position:absolute;inset:0 auto 0 0;background:var(--tram);transition:width .5s ease}
+.confbar .gate{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--signal)}
+.confmeta{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:8px;flex-wrap:wrap;gap:8px}
+/* ---------- decision card ---------- */
+.card{background:var(--cool);color:var(--coolink);max-width:680px;padding:30px 30px 24px;position:relative}
+.card:before{content:"";position:absolute;inset:9px;border:1.5px solid #aebfcf;pointer-events:none}
+.card .chead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.card h3{font-size:27px;font-weight:900;margin:6px 0 4px;line-height:1.35}
+.card .cmeta{color:var(--coolmut);font-size:13.5px;line-height:1.8}
+.card dl{margin:20px 0 6px}
+.card dt{font-size:12px;letter-spacing:.24em;color:var(--coolmut);font-weight:700;margin-top:16px}
+.card dd{margin:5px 0 0;font-size:15.5px;line-height:1.8}
+.toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ transform:translateX(-50%) translateY(20px);background:var(--signal);color:#141a21;font-weight:700;
+ padding:12px 24px;opacity:0;pointer-events:none;transition:.3s;z-index:50;font-size:14.5px}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{color:var(--dim);font-size:12.5px;text-align:center;padding:0 20px 34px;line-height:1.8}
+@media(max-width:640px){
+ .topbar{gap:6px;padding:8px 10px}
+ .topbar .brand{display:none}
+ .steps{margin-left:0}
+ .steps button{padding:8px 5px;font-size:12.5px}
+ .topbar .langtog{margin-left:auto}
+ .topbar .langtog button{padding:6px 9px}
+ .topbar .brand span{display:none}
+ .stop{grid-template-columns:42px 1fr auto;gap:10px}
+ .stop .idx{font-size:21px}
+ .custom,.detail,.card{padding:22px 17px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ ENTRY ============ -->
+<section id="entry" class="mapbg">
+ <svg class="grid" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><defs>
+  <pattern id="g" width="72" height="72" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+   <path d="M72 0H0V72" fill="none" stroke="#26344a" stroke-width="1"/></pattern></defs>
+  <rect width="100%" height="100%" fill="url(#g)"/>
+  <path d="M-40 780 L300 700 L580 740 L1100 620" stroke="#1d4a3a" stroke-width="5" fill="none" opacity=".7"/>
+  <path d="M180 -20 L260 400 L200 1100" stroke="#223148" stroke-width="2" fill="none"/>
+  <path d="M840 -20 L760 460 L880 1100" stroke="#223148" stroke-width="2" fill="none"/>
+ </svg>
+ <div class="langtog" role="group" aria-label="Language">
+  <button id="langZh" class="on" onclick="setLang('zh')">中文</button>
+  <button id="langEn" onclick="setLang('en')">EN</button>
+ </div>
+ <div class="pinwrap" aria-hidden="true">
+  <svg class="pin" width="150" height="185" viewBox="0 0 120 148">
+   <circle class="ring" cx="60" cy="60" r="52" fill="none" stroke="#f2c230" stroke-width="1.4"/>
+   <circle cx="60" cy="60" r="44" fill="none" stroke="#f2c230" stroke-width="1" opacity=".55"/>
+   <circle cx="60" cy="60" r="33" fill="none" stroke="#f2c230" stroke-width="5"/>
+   <circle cx="60" cy="60" r="7.5" fill="#f2c230"/>
+   <line x1="60" y1="93" x2="60" y2="136" stroke="#f2c230" stroke-width="5"/>
+   <circle cx="60" cy="141" r="5" fill="#f2c230"/>
+  </svg>
+ </div>
+ <svg class="routeline" viewBox="0 0 560 34" aria-hidden="true">
+  <path d="M8 26 L190 8 L392 24 L552 6" stroke="#8a6d1c" stroke-width="2" fill="none"/>
+  <circle cx="8" cy="26" r="4.5" fill="none" stroke="#c79a22" stroke-width="2"/>
+  <circle cx="190" cy="8" r="4.5" fill="none" stroke="#c79a22" stroke-width="2"/>
+  <circle cx="392" cy="24" r="4.5" fill="none" stroke="#c79a22" stroke-width="2"/>
+  <circle cx="552" cy="6" r="4.5" fill="none" stroke="#c79a22" stroke-width="2"/>
+ </svg>
+ <h1 data-i18n="title">落点</h1>
+ <div class="en-name cond">Where to Land</div>
+ <p class="tag" data-i18n="tagline">帮小品牌判断，店落在哪条街区</p>
+ <button class="bigbtn" onclick="enter()" data-i18n="start">开始 · 落点</button>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app">
+ <header class="topbar">
+  <div class="brand"><span data-i18n="title2">落点</span><span class="cond">Where to Land</span></div>
+  <nav class="steps" id="stepNav"></nav>
+  <div class="langtog" role="group" aria-label="Language">
+   <button id="langZh2" onclick="setLang('zh')">中文</button>
+   <button id="langEn2" onclick="setLang('en')">EN</button>
+  </div>
+ </header>
+
+ <!-- STEP 1 brand -->
+ <section class="step wrap" id="step-brand">
+  <p class="kicker cond">01 — <span data-i18n="s1k">Your brand</span></p>
+  <h2 data-i18n="s1h">先说说你的品牌</h2>
+  <p class="lede" data-i18n="s1lede">选一个最接近的画像，或者在下面改成你自己的。画像决定每条街区被怎样衡量——只卖沙发和卖文具小件，看的完全不是同一条街。</p>
+  <div class="presets" id="presetGrid"></div>
+
+  <div class="custom">
+   <h3 data-i18n="customH">改成你的品牌</h3>
+   <p class="sub" data-i18n="customSub">下面的每一项都会改变街区的排序。改完看回显，确认这说的是你的品牌。</p>
+   <div class="fgrid">
+    <div class="field"><label data-i18n="fCat">卖什么</label><select id="fCat"></select></div>
+    <div class="field"><label data-i18n="fAud">卖给谁</label><select id="fAud"></select></div>
+    <div class="field"><label data-i18n="fPrice">价格带</label><select id="fPrice"></select></div>
+    <div class="field"><label data-i18n="fBuy">怎么买</label><select id="fBuy"></select></div>
+    <div class="field"><label data-i18n="fFormat">想落成什么形态</label><select id="fFormat"></select></div>
+    <div class="field"><label data-i18n="fFlow">客流结构</label><select id="fFlow"></select></div>
+    <div class="field"><label data-i18n="fArea">需要的面积（㎡）</label><input type="number" id="fArea" min="5" max="600" step="5"></div>
+    <div class="field"><label id="fBudgetLab">月租金预算</label><input type="number" id="fBudget" min="0" step="100"></div>
+   </div>
+   <div class="field" style="margin-top:20px"><label data-i18n="fStyle">品牌气质关键词</label>
+    <div class="chips" id="styleChips"></div></div>
+   <div class="field" style="margin-top:18px"><label data-i18n="fColour">品牌颜色</label>
+    <div class="swatches" id="swatches"></div></div>
+   <p class="echo" id="echo"></p>
+  </div>
+  <div class="navrow"><button class="btn" onclick="go('results')" data-i18n="toCity">选城市，看落点 →</button></div>
+ </section>
+
+ <!-- STEP 2 results -->
+ <section class="step wrap" id="step-results">
+  <p class="kicker cond">02 — <span data-i18n="s2k">The landing</span></p>
+  <h2 data-i18n="s2h">落在哪条街区</h2>
+  <p class="lede" id="resultsLede"></p>
+  <div class="cityrow" id="cityRow"></div>
+  <div class="mapbox"><div id="mapSvg"></div><div class="mapnote" data-i18n="mapNote">示意线路图 · 非地理比例</div></div>
+  <p class="verdict" id="verdict"></p>
+  <p class="hypo" data-i18n="hypo">适配分是桌面判断，置信度决定它能兑现多少：决策指数 = 适配四成 + 置信度修正后的适配六成。没有实地验证之前，没有街区能拿到「可落地」。</p>
+  <div class="ranklist" id="rankList"></div>
+  <div id="detailBox"></div>
+  <div class="weights">
+   <h3 data-i18n="wH">你更看重什么？</h3>
+   <p data-i18n="wSub">拖动后排名实时重排。权重来自你的品牌画像，这里可以改。</p>
+   <div class="wgrid" id="weightGrid"></div>
+   <div class="navrow" style="margin-top:16px"><button class="btn ghost small" onclick="resetWeights()" data-i18n="wReset">恢复画像权重</button></div>
+  </div>
+  <div class="navrow">
+   <button class="btn ghost" onclick="go('brand')" data-i18n="backBrand">← 改品牌</button>
+   <button class="btn" onclick="go('compare')" data-i18n="toCompare">两个品牌对比 →</button>
+  </div>
+ </section>
+
+ <!-- STEP 3 compare -->
+ <section class="step wrap" id="step-compare">
+  <p class="kicker cond">03 — <span data-i18n="s3k">Side by side</span></p>
+  <h2 data-i18n="s3h">换个品牌，排名就翻了</h2>
+  <p class="lede" id="cmpLede"></p>
+  <div class="cmpgrid">
+   <div class="cmpcol"><select id="cmpA" aria-label="Brand A"></select><div id="cmpListA"></div></div>
+   <div class="cmpcol"><select id="cmpB" aria-label="Brand B"></select><div id="cmpListB"></div></div>
+  </div>
+  <div class="navrow">
+   <button class="btn ghost" onclick="go('results')" data-i18n="backResults">← 回排名</button>
+   <button class="btn" onclick="go('field')" data-i18n="toField">去实地验证 →</button>
+  </div>
+ </section>
+
+ <!-- STEP 4 field -->
+ <section class="step wrap" id="step-field">
+  <p class="kicker cond">04 — <span data-i18n="s4k">Field check</span></p>
+  <h2 data-i18n="s4h">桌面判断，要去街上验</h2>
+  <p class="lede" id="fieldLede"></p>
+  <div class="cityrow" id="fieldPick" style="margin-bottom:22px;display:grid;grid-template-columns:repeat(3,1fr)"></div>
+  <div class="fieldlist" id="fieldList"></div>
+  <div class="confbar">
+   <div class="track"><div class="fill" id="confFill"></div><div class="gate" style="left:75%"></div></div>
+   <div class="confmeta"><span id="confNow"></span><span data-i18n="confGate">黄线 = 「可落地」门槛 75</span></div>
+  </div>
+  <p class="verdict" id="fieldVerdict" style="font-size:19px"></p>
+  <div class="navrow">
+   <button class="btn ghost" onclick="go('results')" data-i18n="backResults2">← 回排名</button>
+   <button class="btn" onclick="go('card')" data-i18n="toCard">生成决策卡 →</button>
+  </div>
+ </section>
+
+ <!-- STEP 5 card -->
+ <section class="step wrap" id="step-card">
+  <p class="kicker cond">05 — <span data-i18n="s5k">Decision card</span></p>
+  <h2 data-i18n="s5h">一页结论</h2>
+  <p class="lede" data-i18n="s5lede">带走这一页：落在哪、以什么形态、先验证什么。</p>
+  <div class="card" id="decisionCard"></div>
+  <div class="navrow">
+   <button class="btn" onclick="copyCard()" data-i18n="copy">复制决策卡</button>
+   <button class="btn ghost" onclick="downloadCard()" data-i18n="download">下载 .md</button>
+   <button class="btn ghost" onclick="go('brand')" data-i18n="again">换个品牌再测</button>
+  </div>
+ </section>
+
+ <footer data-i18n="footer">落点 Where to Land · 分数是相对排序的假设，待实地验证，不是经营预测。租金为公开挂牌样本（2026-12-11），查不到的明示需询价。</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var MODEL = {"version":"scoring-v2 rent module (hypotheses pending field validation)","dimensions":{"anchor":"锚点强度（博物馆/大学/车站/商场/景点带人流）","cluster":"聚集与互补（独立/生活方式业态聚集是加分还是内卷）","dwell":"停留浏览与街道空间品质（树荫/座椅/步行/停留感）","transport":"交通可达（轨道/电车/公交/步行）","tourist":"游客流量","local_repeat":"本地复购基础","youth_student":"年轻/学生客群","premium":"高端形象与消费层","daily":"日常便利与高频行程（买菜/办事/通勤顺路）","large_format":"大面积与送货适配（面宽/面积/停车/物流）","affordability":"租金可承受性（代理判断，租金带未核实）","entry_ease":"进场容易度（反向：风貌审核/招商审核门槛）","differentiation":"差异化空间（反向：同质化风险）","season_stability":"全年稳定性（反向：季节/学期/施工波动）"},"districts":[{"id":"mel-cbd","city":"Melbourne","name":"CBD Melbourne Central/Swanston Street","segment":"Swanston St La Trobe-Bourke 约600m","typology":"交通枢纽+大型购物中心+主街复合，曝光上限","scores":{"anchor":5,"cluster":3,"dwell":2.5,"transport":5,"tourist":4.5,"local_repeat":3,"youth_student":4,"premium":3.5,"daily":3.5,"large_format":1.5,"affordability":1,"entry_ease":2.5,"differentiation":2,"season_stability":4},"evidence":"Melbourne Central/QV/RMIT/State Library双站锚点；餐饮娱乐占业态47.4%，同质化风险高；Swanston空置1.9%提示议价空间小；租金带未核实（仅单个大面积成交样本）。","confidence_inputs":{"evidence_completeness":85,"recency":90,"field_observation":0,"rent_entry_verification":35},"confidence":53.8},{"id":"mel-fitzroy","city":"Melbourne","name":"Fitzroy Brunswick Street","segment":"Gertrude St-Alexandra Parade 约800m","typology":"独立零售+餐饮酒吧+画廊/市集文化消费街","scores":{"anchor":3.5,"cluster":5,"dwell":4,"transport":3,"tourist":3,"local_repeat":4,"youth_student":4,"premium":3,"daily":2.5,"large_format":1,"affordability":3.5,"entry_ease":3.5,"differentiation":4,"season_stability":3.5},"evidence":"画廊/Rose St市集/二手黑胶精品店互补聚集强；无火车站、11路电车；客群构成无官方数据；租金未核实。","confidence_inputs":{"evidence_completeness":65,"recency":80,"field_observation":0,"rent_entry_verification":55},"confidence":51.2},{"id":"mel-carlton","city":"Melbourne","name":"Carlton Lygon Street","segment":"Queensberry St-Elgin St 官方Italian precinct 约900m","typology":"餐饮目的地+大学学生居住+文化锚点","scores":{"anchor":4,"cluster":3.5,"dwell":3.5,"transport":3,"tourist":3,"local_repeat":3.5,"youth_student":5,"premium":2.5,"daily":3,"large_format":1,"affordability":2.5,"entry_ease":3.5,"differentiation":3,"season_stability":3},"evidence":"UniMelb/RMIT学生居民多；Cinema Nova/Readings/市集锚点；周五六夜消费最强、白天零售弱；空置5.6%为2018年来最低；租金未核实。","confidence_inputs":{"evidence_completeness":75,"recency":85,"field_observation":0,"rent_entry_verification":50},"confidence":54.0},{"id":"mel-chapel","city":"Melbourne","name":"South Yarra Chapel Street","segment":"Toorak Rd-Commercial Rd 约800m（重建压力测试样本）","typology":"高端时尚+餐饮夜生活+Jam Factory重建扰动","scores":{"anchor":3,"cluster":3,"dwell":3,"transport":4,"tourist":2.5,"local_repeat":3,"youth_student":2.5,"premium":5,"daily":2.5,"large_format":2,"affordability":2.5,"entry_ease":3,"differentiation":2.5,"season_stability":2.5},"evidence":"高端时尚目的地；空置率20.7%（Fitzroys）/17.34%（Stonnington，口径不同）且Jam Factory重建扰动——便宜机会与街道受伤并存；租金未核实。","confidence_inputs":{"evidence_completeness":80,"recency":90,"field_observation":0,"rent_entry_verification":35},"confidence":52.0},{"id":"mel-brunswick","city":"Melbourne","name":"Brunswick Sydney Road","segment":"Brunswick Rd-Victoria St 约1km，评分切200-300m子段","typology":"长条生活型high street+独立/二手/食品文化","scores":{"anchor":3,"cluster":4,"dwell":3,"transport":3.5,"tourist":1.5,"local_repeat":5,"youth_student":3.5,"premium":2,"daily":4.5,"large_format":2.5,"affordability":3.5,"entry_ease":4,"differentiation":4,"season_stability":3.5},"evidence":"二手复古/手工/本地可持续/书店家居慢逛链；本地日常复购为推测待验证；街长稀释单店曝光；租金未核实（2023空置约4.4%已旧）。","confidence_inputs":{"evidence_completeness":65,"recency":70,"field_observation":0,"rent_entry_verification":60},"confidence":51.2},{"id":"mel-footscray","city":"Melbourne","name":"Footscray 市场/车站片区","segment":"车站-市场-Maddern Square步行环约600m直径","typology":"市场锚点+多元文化日常商业+创意更新","scores":{"anchor":4,"cluster":2.5,"dwell":2.5,"transport":4.5,"tourist":2,"local_repeat":5,"youth_student":3,"premium":1.5,"daily":5,"large_format":3,"affordability":4,"entry_ease":4,"differentiation":3.5,"season_stability":3},"evidence":"Footscray Market 75+店在车站对面，高频日常行程；市场周日周一关闭；低价进口家居价格锚定；租金未核实。","confidence_inputs":{"evidence_completeness":75,"recency":85,"field_observation":0,"rent_entry_verification":65},"confidence":58.5},{"id":"sz-pingjiang","city":"苏州","name":"平江路","segment":"干将东路-悬桥巷/大儒巷南中段核心，北段对照","typology":"历史水巷居住复合，文化叙事溢价/游客礼品","scores":{"anchor":4.5,"cluster":4,"dwell":4.5,"transport":4,"tourist":5,"local_repeat":2,"youth_student":3.5,"premium":3,"daily":2,"large_format":0.5,"affordability":1.5,"entry_ease":1.5,"differentiation":2.5,"season_stability":2.5},"evidence":"耦园/非遗空间/评弹锚点，假期客流峰值巨大；风貌业态审核门槛明确；游客一次性购买为主；租金未核实。","confidence_inputs":{"evidence_completeness":80,"recency":85,"field_observation":0,"rent_entry_verification":35},"confidence":51.2},{"id":"sz-guanqian","city":"苏州","name":"观前街","segment":"临顿路-人民路察院场主街约800m","typology":"传统大众商业中心，全市级流量跑量","scores":{"anchor":4,"cluster":2,"dwell":2.5,"transport":5,"tourist":4,"local_repeat":3.5,"youth_student":3,"premium":2.5,"daily":4,"large_format":2,"affordability":2,"entry_ease":3,"differentiation":1.5,"season_stability":3},"evidence":"玄妙观/百货/老字号食品锚点，轨道可达最强之一；同质化有大学研究实证；文具家居集聚弱；租金未核实（研究称房租攀升）。","confidence_inputs":{"evidence_completeness":75,"recency":75,"field_observation":0,"rent_entry_verification":50},"confidence":52.5},{"id":"sz-shiquan","city":"苏州","name":"十全街","segment":"三元坊-凤凰街口西中段核心，东段对照","typology":"本地年轻生活方式，咖啡烘焙停留带动零售","scores":{"anchor":3.5,"cluster":4.5,"dwell":4.5,"transport":3,"tourist":3,"local_repeat":4.5,"youth_student":5,"premium":3,"daily":3.5,"large_format":1,"affordability":2,"entry_ease":3.5,"differentiation":4,"season_stability":3.5},"evidence":"2024改造拓宽人行道外摆座椅；精品咖啡2023官方25家，互补亦挤压零售；年轻citywalk客群；官方人流两口径不一致；租金未核实。","confidence_inputs":{"evidence_completeness":80,"recency":85,"field_observation":0,"rent_entry_verification":55},"confidence":57.2},{"id":"sz-cangjie","city":"苏州","name":"仓街（仁恒仓街）","segment":"项目整体，地上街区层与地下层分记","typology":"高端低密开放式街区，调性借势/招商审核","scores":{"anchor":4,"cluster":3,"dwell":4,"transport":4.5,"tourist":3.5,"local_repeat":3,"youth_student":4,"premium":5,"daily":2.5,"large_format":2,"affordability":1,"entry_ease":1,"differentiation":3,"season_stability":3.5},"evidence":"重奢潮流首店66家、MUJI仓街店为直接竞品；快闪以潮奢/IP联名为主，无名独立品牌进场难度最高；租金未核实。","confidence_inputs":{"evidence_completeness":70,"recency":85,"field_observation":0,"rent_entry_verification":20},"confidence":43.2},{"id":"sz-center","city":"苏州","name":"金鸡湖苏州中心","segment":"南区1F中庭快闪带+星悦汇生活方式层+B1","typology":"CBD超级购物中心，规模流量+首店背书","scores":{"anchor":5,"cluster":3.5,"dwell":3,"transport":5,"tourist":4,"local_repeat":3.5,"youth_student":4,"premium":4.5,"daily":4,"large_format":2.5,"affordability":1,"entry_ease":2,"differentiation":2,"season_stability":4},"evidence":"首店占比超50%，快闪生态成熟；MUJI双层旗舰+Tagi.首店为直接竞品环境；中庭成本与审核未知；租金未核实。","confidence_inputs":{"evidence_completeness":85,"recency":90,"field_observation":0,"rent_entry_verification":25},"confidence":50.8},{"id":"sz-eslite","city":"苏州","name":"诚品书店/月光码头","segment":"诚品生活苏州B1-3F一单元，月光码头环湖段子段","typology":"文化筛选型零售，阅读文创预筛选客群","scores":{"anchor":4.5,"cluster":5,"dwell":5,"transport":3.5,"tourist":3,"local_repeat":3.5,"youth_student":4.5,"premium":4,"daily":3,"large_format":1.5,"affordability":1.5,"entry_ease":2,"differentiation":2.5,"season_stability":4},"evidence":"数百文具礼品品牌与苏州工艺采集区，客群被文创兴趣预筛选；与诚品自有文具区正面竞争，选品审核门槛；客流与租金未核实。","confidence_inputs":{"evidence_completeness":70,"recency":80,"field_observation":0,"rent_entry_verification":20},"confidence":42.5}],"presets":[{"id":"stationery-homeware","name":"文具家居综合品牌","profile":"中端、送礼与自用、安静文艺，靠浏览停留；先三个月快闪测试","weights":{"anchor":8,"cluster":14,"dwell":16,"transport":6,"tourist":6,"local_repeat":10,"youth_student":8,"premium":6,"daily":4,"large_format":0,"affordability":8,"entry_ease":6,"differentiation":8,"season_stability":0},"weight_reasoning":"小件浏览型：停留、聚集、复购与送礼客流决定转化；大面积无关。","veto_rules":[{"dimension":"entry_ease","threshold":1.2,"reason":"进场门槛过高：快闪只给潮奢/IP联名，无名独立品牌难以进场","change":"品牌已有声量/联名资源，或拿到招商明确意向后重估"}],"rent":{"area_sqm":40,"budget":{"Melbourne":4500,"苏州":18000},"note":"中端小品牌三个月快闪/小店：墨尔本 A$4,500/月、苏州 ¥18,000/月，40㎡"}},{"id":"sofa-only","name":"只卖沙发的家具品牌","profile":"中高端、中产家庭、专程到访、大面积与送货需求","weights":{"anchor":4,"cluster":6,"dwell":6,"transport":8,"tourist":0,"local_repeat":10,"youth_student":2,"premium":12,"daily":4,"large_format":20,"affordability":14,"entry_ease":6,"differentiation":4,"season_stability":4},"weight_reasoning":"大件目的性购买：面积、租金单价、停车送货与消费层权重最高，人流权重低。","veto_rules":[{"dimension":"large_format","threshold":1.9,"reason":"大面积/送货条件不成立：街铺面宽与物流无法支撑沙发展示与配送","change":"改做小件样品间+线上成交，或找到大面积低单价铺位"},{"dimension":"entry_ease","threshold":1.9,"reason":"进场门槛与品类不兼容：风貌/招商审核不支持大件家具进场","change":"以展览/快闪样品形式进场并通过审核"}],"rent":{"area_sqm":180,"budget":{"Melbourne":9000,"苏州":35000},"note":"大面积展示：墨尔本 A$9,000/月、苏州 ¥35,000/月，180㎡"}},{"id":"student-stationery","name":"平价学生文具手账品牌","profile":"学生与年轻租房人群、高频复购、价格敏感","weights":{"anchor":8,"cluster":8,"dwell":10,"transport":10,"tourist":2,"local_repeat":10,"youth_student":20,"premium":0,"daily":8,"large_format":0,"affordability":14,"entry_ease":4,"differentiation":2,"season_stability":4},"weight_reasoning":"学生客群与租金可承受性决定生死；高端形象无价值。","veto_rules":[{"dimension":"affordability","threshold":1.5,"reason":"租金压力超出平价品牌承受带（代理判断，租金带未核实）","change":"拿到市集摊位/店中店等低成本入口，或客单价上调"}],"rent":{"area_sqm":25,"budget":{"Melbourne":2500,"苏州":8000},"note":"平价小店：墨尔本 A$2,500/月、苏州 ¥8,000/月，25㎡"}},{"id":"premium-fragrance","name":"高端香氛家居礼品品牌","profile":"高客单、送礼、重品牌形象与进场门槛","weights":{"anchor":12,"cluster":6,"dwell":8,"transport":6,"tourist":10,"local_repeat":6,"youth_student":4,"premium":26,"daily":2,"large_format":2,"affordability":2,"entry_ease":6,"differentiation":10,"season_stability":0},"weight_reasoning":"品牌形象与消费层是核心资产；租金敏感度低，差异化与送礼场景权重高。","veto_rules":[{"dimension":"premium","threshold":2.4,"reason":"街区消费层与品牌形象不匹配，高端定位会被稀释","change":"品牌定位下调，或以快闪试水而非形象店进场"}],"rent":{"area_sqm":30,"budget":{"Melbourne":8000,"苏州":40000},"note":"高客单形象店/快闪：墨尔本 A$8,000/月、苏州 ¥40,000/月，30㎡"}},{"id":"tourist-souvenir","name":"游客文创纪念品品牌","profile":"游客客流、季节波动、同质化风险高","weights":{"anchor":14,"cluster":8,"dwell":10,"transport":10,"tourist":24,"local_repeat":2,"youth_student":4,"premium":4,"daily":2,"large_format":0,"affordability":6,"entry_ease":6,"differentiation":6,"season_stability":4},"weight_reasoning":"游客流量与锚点决定曝光；本地复购几乎无关；同质化需靠差异化对冲。","veto_rules":[{"dimension":"tourist","threshold":1.9,"reason":"游客流量不足以支撑纪念品模式","change":"转型本地客群产品，或借节庆市集档期短期进场"}],"rent":{"area_sqm":30,"budget":{"Melbourne":6000,"苏州":25000},"note":"游客小件零售：墨尔本 A$6,000/月、苏州 ¥25,000/月，30㎡"}},{"id":"community-daily","name":"社区日常家居杂货品牌","profile":"本地复购、平价、靠日常便利而非打卡流量","weights":{"anchor":6,"cluster":6,"dwell":6,"transport":10,"tourist":0,"local_repeat":20,"youth_student":4,"premium":0,"daily":20,"large_format":4,"affordability":12,"entry_ease":6,"differentiation":2,"season_stability":4},"weight_reasoning":"本地复购与日常高频行程是命脉；游客与高端形象无关。","veto_rules":[{"dimension":"affordability","threshold":1.5,"reason":"租金压力超出平价日常品牌承受带（代理判断，租金带未核实）","change":"拿到社区低成本铺位，或品类升级提高客单"},{"dimension":"entry_ease","threshold":1.9,"reason":"进场门槛与日常品类不兼容","change":"以市集/社区活动形式先行测试"}],"rent":{"area_sqm":60,"budget":{"Melbourne":4000,"苏州":12000},"note":"社区日常店：墨尔本 A$4,000/月、苏州 ¥12,000/月，60㎡"}}],"rent_bands":{"mel-cbd":{"band":[650,4500],"unit":"AUD/sqm/yr","n":5,"strength":"弱","basis":"段内挂牌全为Contact Agent；下限为周边小铺挂牌约$650-900，上限为Fitzroys 2026 Swanston St报告区间$2,500-4,500（口径未披露）；另有成交样本$1,397、passing $444。区间极宽，只作情景。"},"mel-fitzroy":{"band":[260,600],"unit":"AUD/sqm/yr","n":5,"strength":"中","basis":"段内4条挂牌$259-487 + 1条passing $446；上限放宽至600因黄金地面小铺全为POA、样本偏楼上/大面积。另有快闪$172-960/天、Rose St市集摊位$65-89/天。"},"mel-carlton":{"band":[850,1100],"unit":"AUD/sqm/yr","n":2,"strength":"中弱","basis":"段内2条挂牌：332 Lygon 84㎡ $75k/yr≈$893、390 Lygon 76㎡≈$1,025（另加outgoings+GST，outgoings样本约$13.6k-21.9k/yr）。样本仅2条。"},"mel-chapel":{"band":[400,1000],"unit":"AUD/sqm/yr","n":4,"strength":"弱","basis":"1条可能过期挂牌$577 + 3条passing $364-1,040；约20条段内挂牌POA，快闪全POA。租金大面积不公开，区间仅作情景。"},"mel-brunswick":{"band":[320,650],"unit":"AUD/sqm/yr","n":4,"strength":"中好","basis":"段内3条挂牌+1条passing $325-632；小铺单价更高。邻近段样本$203-486未计入。"},"mel-footscray":{"band":null,"unit":"AUD/sqm/yr","n":8,"strength":"中好（分面积档）","basis":"8条挂牌强面积依赖，见size_tiers；Footscray Market本身不公布摊位租金。","size_tiers":[[60,[626,825]],[160,[250,375]],[1000000000,[150,294]]]},"sz-pingjiang":{"band":null,"unit":"CNY/sqm/月","n":4,"strength":"弱","basis":"4条样本折算100-1,000元/㎡/月离散极大，无一能确认在南中段核心，不作租金带；市集摊位费无公开报价。未核实。"},"sz-guanqian":{"band":null,"unit":"CNY/sqm/月","n":8,"strength":"中（形态混杂）","basis":"分层：美食城/外卖档口33-167、主街6-15㎡小吃门面833-1,083、100㎡铺100-150元/㎡/月；无文创零售报价，25-60㎡零售无直接样本，不作单一租金带。"},"sz-shiquan":{"band":[150,500],"unit":"CNY/sqm/月","n":3,"strength":"中","basis":"近期3条挂牌15,000-21,700元/月，折算150-500元/㎡/月，面积越小单价越高；旧挂牌40-98已排除。"},"sz-cangjie":{"band":null,"unit":"CNY/sqm/月","n":0,"strength":"无公开证据","basis":"统一招商，租金/抽成/合同均需询价，零公开报价。未核实。"},"sz-center":{"band":null,"unit":"CNY/sqm/月","n":0,"strength":"弱","basis":"商场内正铺/中岛0条可核实报价；快闪平台标价周期未明不可换算；聚合站600/800元说法不可靠已弃。未核实。"},"sz-eslite":{"band":null,"unit":"CNY/sqm/月","n":0,"strength":"无公开证据","basis":"统一招商/选品审核，价格不公开，零报价。未核实。"}},"rent_veto_ratio":1.3,"rent_tight_penalty":5,"confidence_weights":{"evidence_completeness":0.35,"recency":0.15,"field_observation":0.2,"rent_entry_verification":0.3},"fit_threshold":70,"confidence_landable":75,"decision_index_formula":"0.4*fit + 0.6*(fit*confidence/100)"};
+
+/* ================= i18n ================= */
+var T = {
+ zh:{title:"落点",title2:"落点",tagline:"帮小品牌判断，店落在哪条街区",start:"开始 · 落点",
+  steps:["品牌","落点","对比","实地验证","决策卡"],
+  s1k:"你的品牌",s1h:"先说说你的品牌",
+  s1lede:"选一个最接近的画像，或者在下面改成你自己的。画像决定每条街区被怎样衡量——只卖沙发和卖文具小件，看的完全不是同一条街。",
+  customH:"改成你的品牌",customSub:"下面的每一项都会改变街区的排序。改完看回显，确认这说的是你的品牌。",
+  fCat:"卖什么",fAud:"卖给谁",fPrice:"价格带",fBuy:"怎么买",fFormat:"想落成什么形态",fFlow:"客流结构",
+  fArea:"需要的面积（㎡）",fStyle:"品牌气质关键词",fColour:"品牌颜色",
+  budgetMel:"月租金预算（A$，墨尔本）",budgetSz:"月租金预算（¥，苏州）",
+  toCity:"选城市，看落点 →",s2k:"落点",s2h:"落在哪条街区",
+  mapNote:"示意线路图 · 非地理比例",
+  hypo:"适配分是桌面判断，置信度决定它能兑现多少：决策指数 = 适配四成 + 置信度修正后的适配六成。没有实地验证之前，没有街区能拿到「可落地」。",
+  wH:"你更看重什么？",wSub:"拖动后排名实时重排。权重来自你的品牌画像，这里可以改。",wReset:"恢复画像权重",
+  backBrand:"← 改品牌",toCompare:"两个品牌对比 →",
+  s3k:"并排看",s3h:"换个品牌，排名就翻了",backResults:"← 回排名",toField:"去实地验证 →",
+  s4k:"实地验证",s4h:"桌面判断，要去街上验",confGate:"黄线 = 「可落地」门槛 75",
+  backResults2:"← 回排名",toCard:"生成决策卡 →",
+  s5k:"决策卡",s5h:"一页结论",s5lede:"带走这一页：落在哪、以什么形态、先验证什么。",
+  copy:"复制决策卡",download:"下载 .md",again:"换个品牌再测",copied:"决策卡已复制",
+  footer:"落点 Where to Land · 分数是相对排序的假设，待实地验证，不是经营预测。租金为公开挂牌样本（2026-12-11），查不到的明示需询价。",
+  fit:"适配",conf:"置信度",index:"决策指数",indexLab:"决策指数",
+  stVisit:"值得实地看",stLand:"可落地",stNo:"已确认不适合",stVeto:"已否决",
+  rentOk:"租金在预算内",rentTight:"租金紧绷",rentUnknown:"租金需询价",rentUnaffordable:"租不起",
+  why:"为什么是它",risks:"风险在哪",rentH:"租金判断",formH:"适合的形态",dimsH:"街区剖面（0–5，括号内为你的权重）",
+  evidenceH:"判断依据",vetoH:"否决理由",changeH:"什么变了可以重新考虑",
+  weak:"弱",noWeak:"没有明显短板",homo:"同质化风险高",
+  estRent:function(cur,lo,hi,area,bud){return "按挂牌样本估算月租约 "+cur+lo+"–"+hi+"（"+area+"㎡），你的预算 "+cur+bud+"/月。"},
+  rentSrc:function(n,strength,basis){return "挂牌样本 "+n+" 条 · 证据强度："+strength+"。"+basis+"（公开挂牌价，非成交价，2026-12-11）"},
+  rentUnknownTxt:function(cur,bud,area){return "无可用公开租金带，预算 "+cur+bud+"/月 · "+area+"㎡ 是否够，必须向招商或房东询价——这里不编数字。"},
+  verdictNone:function(brand,city){return "对「"+brand+"」来说，"+city+"这六条街区<span class='hl'>没有一条值得进</span>。这也是答案：换形态，或换城市包。"},
+  verdictTop:function(brand,city,name,fit){return "「"+brand+"」在"+city+"的第一落点：<span class='hl'>"+name+"</span>（适配 "+fit+"）。先实地看，再拍板。"},
+  resultsLede:function(brand){return "当前品牌：「"+brand+"」。钉子落下的地方是第一名；点任意街区看为什么、风险在哪、租金到底行不行。"},
+  cmpLede:function(city){return "同一座城市（"+city+"）、同一批街区，两个品牌排出完全不同的顺序——选址没有标准答案，只有对谁成立。"},
+  fieldLede:function(name){return "为「"+name+"」生成的观察清单。逐项做完并勾选，置信度会实时涨——涨过门槛，判断才从「值得实地看」变成「可落地」。"},
+  confNow:function(a,b){return "置信度 "+a+" → "+b},
+  fieldDone:function(name){return "「"+name+"」已验证到可落地：置信度达标且无否决项。下一步是谈铺位，不是再看数据。"},
+  fieldPart:function(n){return "还差 "+n+" 项验证。桌面判断没有被推翻，但也还没被证实。"},
+  fieldNone:"一项都还没验。现在的排名只是第一印象。",
+  cardBrand:"品牌",cardCity:"城市",cardTop:"第一落点",cardScores:"适配 / 置信度 / 决策指数",
+  cardRent:"租金",cardRisk:"主要风险",cardNext:"下一步",cardAlt:"备选",
+  cardNextTxt:"先做短期快闪或市集档期测试，用真实进店与成交验证桌面判断，再决定是否长租。",
+  cardNone:"无推荐街区",cardNoneTxt:"六条街区均未达适配门槛或被否决。建议换形态（样品间+线上成交、市集档期）或扩大城市范围后重测。",
+  echoPre:"你的品牌是：",echoMid:"，卖给",echoPrice:"，",echoBuy:"为主，形态偏向",echoFlow:"，气质",
+  customName:"我的品牌（自定义）",perMonth:"/月",sqm:"㎡",
+  cities:{Melbourne:"墨尔本","苏州":"苏州"},citySub:{Melbourne:"MELBOURNE","苏州":"SUZHOU"},
+ },
+ en:{title:"落点",title2:"落点",tagline:"Helping small brands choose the street their shop should land on",start:"Find your spot",
+  steps:["Brand","Landing","Compare","Field check","Decision"],
+  s1k:"Your brand",s1h:"Start with your brand",
+  s1lede:"Pick the closest profile, or reshape it below. The profile decides how every district is judged — a sofa-only brand and a stationery brand are not looking at the same street at all.",
+  customH:"Make it your brand",customSub:"Every choice below changes the ranking. Check the echo at the bottom: it should sound like your brand.",
+  fCat:"What you sell",fAud:"Who you sell to",fPrice:"Price band",fBuy:"How people buy",fFormat:"Format you want",fFlow:"Footfall you rely on",
+  fArea:"Space needed (sqm)",fStyle:"Brand character keywords",fColour:"Brand colours",
+  budgetMel:"Monthly rent budget (A$, Melbourne)",budgetSz:"Monthly rent budget (¥, Suzhou)",
+  toCity:"Choose a city →",s2k:"The landing",s2h:"Which street should it land on?",
+  mapNote:"Schematic route diagram · not to geographic scale",
+  hypo:"Fit is a desk judgement; confidence decides how much of it you can bank on: decision index = 40% fit + 60% fit discounted by confidence. Until someone walks the street, no district earns “ready to land”.",
+  wH:"What do you care about most?",wSub:"Drag to re-rank live. These weights come from your brand profile — change them here.",wReset:"Reset to profile weights",
+  backBrand:"← Edit brand",toCompare:"Compare two brands →",
+  s3k:"Side by side",s3h:"Change the brand, flip the ranking",backResults:"← Back to ranking",toField:"Field check →",
+  s4k:"Field check",s4h:"Desk judgements must survive the street",confGate:"Yellow line = “ready to land” threshold, 75",
+  backResults2:"← Back to ranking",toCard:"Decision card →",
+  s5k:"Decision card",s5h:"One page, one decision",s5lede:"Take this page with you: where to land, in what format, and what to verify first.",
+  copy:"Copy card",download:"Download .md",again:"Test another brand",copied:"Decision card copied",
+  footer:"落点 Where to Land · Scores are relative-ranking hypotheses pending field validation, not trading forecasts. Rents are public asking samples (11 Dec 2026); where none exist, the tool says “enquire” rather than inventing a figure.",
+  fit:"Fit",conf:"Confidence",index:"Decision index",indexLab:"INDEX",
+  stVisit:"Worth a site visit",stLand:"Ready to land",stNo:"Confirmed unsuitable",stVeto:"Vetoed",
+  rentOk:"Rent within budget",rentTight:"Rent is tight",rentUnknown:"Rent: enquire",rentUnaffordable:"Unaffordable",
+  why:"Why this street",risks:"Where the risk sits",rentH:"Rent verdict",formH:"Format that fits",dimsH:"Street section (0–5; your weight in brackets)",
+  evidenceH:"Basis of judgement",vetoH:"Why it is vetoed",changeH:"What would have to change",
+  weak:"weak",noWeak:"No obvious weak spot",homo:"High homogenisation risk",
+  estRent:function(cur,lo,hi,area,bud){return "Asking-sample estimate: about "+cur+lo+"–"+hi+" a month for "+area+" sqm, against your budget of "+cur+bud+"."},
+  rentSrc:function(n,strength,basis){return n+" asking samples · evidence strength: "+strength+". "+basis+" (Asking prices, not achieved rents, 11 Dec 2026.)"},
+  rentUnknownTxt:function(cur,bud,area){return "No usable public rent band. Whether "+cur+bud+" a month covers "+area+" sqm here must be asked of the landlord or leasing team — this tool does not invent figures."},
+  verdictNone:function(brand,city){return "For “"+brand+"”, <span class='hl'>none of these six districts in "+city+" is worth entering</span>. That is also an answer: change the format, or widen the map."},
+  verdictTop:function(brand,city,name,fit){return "First landing for “"+brand+"” in "+city+": <span class='hl'>"+name+"</span> (fit "+fit+"). Walk it before you sign anything."},
+  resultsLede:function(brand){return "Current brand: “"+brand+"”. The pin marks first place; open any district to see why, where the risk sits, and whether the rent really works."},
+  cmpLede:function(city){return "Same city ("+city+"), same six districts, two brands — two completely different orders. There is no universal best street, only a best street for someone."},
+  fieldLede:function(name){return "A field checklist for “"+name+"”. Tick each item as you do it and confidence rises live — cross the threshold and the judgement moves from “worth a site visit” to “ready to land”."},
+  confNow:function(a,b){return "Confidence "+a+" → "+b},
+  fieldDone:function(name){return "“"+name+"” is verified ready to land: confidence over the threshold, no vetoes. The next step is negotiating the lease, not more data."},
+  fieldPart:function(n){return n+" checks still to go. The desk judgement has not been overturned — but it has not been proven either."},
+  fieldNone:"Nothing verified yet. This ranking is still a first impression.",
+  cardBrand:"Brand",cardCity:"City",cardTop:"First landing",cardScores:"Fit / confidence / decision index",
+  cardRent:"Rent",cardRisk:"Main risk",cardNext:"Next step",cardAlt:"Runner-up",
+  cardNextTxt:"Test with a short pop-up or market-stall run first; let real footfall and sales verify the desk judgement before committing to a long lease.",
+  cardNone:"No district recommended",cardNoneTxt:"All six districts fall below the fit threshold or are vetoed. Try another format (showroom plus online sales, a market season) or widen the city search, then run it again.",
+  echoPre:"Your brand: ",echoMid:", for ",echoPrice:", ",echoBuy:"-led buying, leaning towards ",echoFlow:", character: ",
+  customName:"My brand (custom)",perMonth:"/month",sqm:" sqm",
+  cities:{Melbourne:"Melbourne","苏州":"Suzhou"},citySub:{Melbourne:"MELBOURNE","苏州":"SUZHOU"},
+ }
+};
+
+var DIMS = ["anchor","cluster","dwell","transport","tourist","local_repeat","youth_student","premium","daily","large_format","affordability","entry_ease","differentiation","season_stability"];
+var DIMNAME = {
+ zh:{anchor:"锚点强度",cluster:"聚集与互补",dwell:"停留浏览",transport:"交通可达",tourist:"游客流量",local_repeat:"本地复购",youth_student:"年轻/学生客群",premium:"高端形象",daily:"日常便利",large_format:"大面积与送货",affordability:"租金可承受性",entry_ease:"进场容易度",differentiation:"差异化空间",season_stability:"全年稳定性"},
+ en:{anchor:"Anchor strength",cluster:"Clustering & complementarity",dwell:"Dwell & street quality",transport:"Transport access",tourist:"Tourist footfall",local_repeat:"Local repeat base",youth_student:"Young / student crowd",premium:"Premium image",daily:"Daily convenience",large_format:"Large format & delivery",affordability:"Rent affordability",entry_ease:"Ease of entry",differentiation:"Room to stand out",season_stability:"Year-round stability"}
+};
+var PRESET_EN = {
+ "stationery-homeware":{name:"Stationery & homeware brand",profile:"Mid-priced, gifting and self-use, quiet and literary; three-month pop-up test first"},
+ "sofa-only":{name:"Sofa-only furniture brand",profile:"Mid-to-premium, middle-class households, destination visits, large floorplate and delivery"},
+ "student-stationery":{name:"Budget student stationery brand",profile:"Students and young renters, high-frequency repeat buys, price-sensitive"},
+ "premium-fragrance":{name:"Premium fragrance & home-gifting brand",profile:"High basket size, gifting, brand image and entry threshold matter most"},
+ "tourist-souvenir":{name:"Tourist cultural-souvenir brand",profile:"Visitor footfall, seasonal swings, high homogenisation risk"},
+ "community-daily":{name:"Neighbourhood daily homeware brand",profile:"Local repeat trade, budget prices, everyday convenience over check-in traffic"}
+};
+var DISTRICT_EN = {
+ "mel-cbd":{name:"CBD — Melbourne Central / Swanston Street",segment:"Swanston St, La Trobe–Bourke, about 600 m",typology:"Transport hub + major shopping centres + main street: maximum exposure",evidence:"Melbourne Central, QV, RMIT and the State Library anchor two stations; food and entertainment make up 47.4% of uses, so homogenisation risk is high; Swanston vacancy of 1.9% leaves little bargaining room."},
+ "mel-fitzroy":{name:"Fitzroy — Brunswick Street",segment:"Gertrude St–Alexandra Parade, about 800 m",typology:"Independent retail, bars, galleries and market culture on one street",evidence:"Galleries, Rose St Market, vintage and vinyl boutiques cluster complementarily; no train station, tram route 11; no official crowd-composition data."},
+ "mel-carlton":{name:"Carlton — Lygon Street",segment:"Queensberry–Elgin St, the official Italian precinct, about 900 m",typology:"Dining destination + student housing + cultural anchors",evidence:"Many UniMelb and RMIT student residents; Cinema Nova, Readings and markets anchor visits; Friday–Saturday nights are strongest, daytime retail weaker; vacancy 5.6%, the lowest since 2018."},
+ "mel-chapel":{name:"South Yarra — Chapel Street",segment:"Toorak–Commercial Rd, about 800 m (rebuild stress-test sample)",typology:"Premium fashion and nightlife, disrupted by the Jam Factory rebuild",evidence:"A premium fashion destination; vacancy reported at 20.7% (Fitzroys) / 17.34% (Stonnington, different basis) with rebuild disruption — cheap entry and a wounded street at once."},
+ "mel-brunswick":{name:"Brunswick — Sydney Road",segment:"Brunswick Rd–Victoria St, about 1 km; scored on a 200–300 m sub-segment",typology:"Long everyday high street: independent, vintage and food culture",evidence:"A slow-browsing chain of vintage, handmade, local-sustainable and book/homeware shops; local repeat trade is inferred, not yet verified; the street's length dilutes single-shop exposure."},
+ "mel-footscray":{name:"Footscray — market & station precinct",segment:"Station–market–Maddern Square walking loop, about 600 m across",typology:"Market anchor + multicultural everyday retail + creative renewal",evidence:"Footscray Market's 75+ stalls sit opposite the station, driving high-frequency daily trips; the market closes Sundays and Mondays; low-priced imported homeware anchors price expectations."},
+ "sz-pingjiang":{name:"Pingjiang Road",segment:"Core southern–central stretch, Ganjiang East Rd to Xuanqiao Lane / Daru Lane; northern stretch as contrast",typology:"Historic canal-side residential fabric; cultural-narrative premium, visitor gifting",evidence:"Ou Garden, intangible-heritage spaces and pingtan performances anchor it, with huge holiday peaks; heritage and trade-mix approval is a real threshold; purchases are mostly one-off visitor buys."},
+ "sz-guanqian":{name:"Guanqian Street",segment:"Main street from Lindun Rd to Renmin Rd / Chayuanchang, about 800 m",typology:"Traditional mass-market commercial centre: city-scale volume",evidence:"Xuanmiao Temple, department stores and heritage food brands anchor it; among the strongest metro access in the city; homogenisation is documented in university research; stationery/homeware clustering is weak."},
+ "sz-shiquan":{name:"Shiquan Street",segment:"Core western–central stretch, Sanyuanfang to Phoenix Street corner; eastern stretch as contrast",typology:"Local young lifestyle street: café and bakery dwell pulls retail along",evidence:"The 2024 upgrade widened footpaths and added outdoor seating; 25 specialty cafés officially counted in 2023 — complementary, but also squeezing retail; a young city-walk crowd; official footfall figures conflict."},
+ "sz-cangjie":{name:"Cangjie (Renhen Cangjie)",segment:"Whole project; ground-level street layer and basement recorded separately",typology:"Premium low-rise open-air precinct: borrowed tone, leasing approval",evidence:"66 first stores across luxury and streetwear; MUJI's Cangjie store is a direct competitor; pop-ups go to luxury and IP collaborations, so an unknown independent brand faces the highest entry bar."},
+ "sz-center":{name:"Suzhou Center, Jinji Lake",segment:"South zone ground-floor atrium pop-up band + lifestyle level + B1",typology:"CBD mega-mall: scale footfall and first-store endorsement",evidence:"Over half its stores are city-firsts and the pop-up ecosystem is mature; a two-level MUJI flagship and Tagi.'s first store set the competitive scene; atrium costs and approval are undisclosed."},
+ "sz-eslite":{name:"Eslite Bookstore / Moonlight Wharf",segment:"Eslite Spectrum Suzhou, B1–3F as one unit; lakeside Moonlight Wharf sub-segment",typology:"Culture-screened retail: readers pre-filtered by book and design interest",evidence:"Hundreds of stationery and gift brands plus a Suzhou-craft collection zone; the crowd is pre-screened for cultural-goods interest, but you compete head-on with Eslite's own stationery floor under its buying approval."}
+};
+var VETO_EN = {
+ entry_ease:{reason:"Entry threshold too high: pop-ups go to luxury and IP collaborations; an unknown independent brand can hardly get in",change:"Reassess once the brand has profile or collaboration resources, or a clear signal from the leasing team"},
+ large_format:{reason:"Large-format and delivery conditions do not hold: shopfront widths and logistics cannot support sofa display and delivery",change:"Switch to a small sample showroom with online sales, or find a large, low-rent-per-metre site"},
+ affordability:{reason:"Rent pressure exceeds what a budget brand can carry (proxy judgement; no verified rent band)",change:"Secure a low-cost entry such as a market stall or shop-in-shop, or lift the basket size"},
+ premium:{reason:"The district's spending tier does not match the brand image; a premium position would be diluted",change:"Reposition the brand downwards, or enter as a pop-up test rather than an image store"},
+ tourist:{reason:"Visitor footfall is too thin to sustain a souvenir model",change:"Pivot the range towards local customers, or enter briefly for a festival market season"}
+};
+var RENT_BASIS_EN = {
+ "mel-cbd":"Every in-segment listing is “contact agent”; the low end comes from small nearby shops at about A$650–900, the high end from a 2026 Fitzroys Swanston St range of A$2,500–4,500 (basis undisclosed). The band is extremely wide — scenario only.",
+ "mel-fitzroy":"Four in-segment listings at A$259–487 plus one passing rent of A$446; the top is widened to 600 because prime ground-floor small shops are all price-on-application, so samples skew upstairs/large. Pop-ups run A$172–960/day; Rose St market stalls A$65–89/day.",
+ "mel-carlton":"Two in-segment listings: 332 Lygon, 84 sqm at A$75k/yr (about A$893/sqm), and 390 Lygon, 76 sqm at about A$1,025/sqm, plus outgoings and GST. Only two samples.",
+ "mel-chapel":"One possibly stale listing at A$577 plus three passing rents of A$364–1,040; about twenty in-segment listings are price-on-application, as are all pop-ups. Mostly undisclosed — scenario only.",
+ "mel-brunswick":"Three in-segment listings plus one passing rent, A$325–632; small shops cost more per metre. Nearby-segment samples of A$203–486 are excluded.",
+ "mel-footscray":"Eight listings, strongly size-dependent (band shown for your floorplate); Footscray Market itself does not publish stall rents.",
+ "sz-pingjiang":"Four samples convert to ¥100–1,000/sqm/month — far too dispersed, and none confirmed in the core stretch, so no band is claimed. Market-stall fees are unpublished. Unverified.",
+ "sz-guanqian":"Layered by format: food-court stalls ¥33–167, small snack frontages ¥833–1,083, 100 sqm shops ¥100–150/sqm/month. No cultural-retail quote and no direct sample for 25–60 sqm retail, so no single band.",
+ "sz-shiquan":"Three recent listings at ¥15,000–21,700/month, converting to ¥150–500/sqm/month; smaller floorplates cost more per metre. Older ¥40–98 listings excluded.",
+ "sz-cangjie":"Centralised leasing; rent, revenue share and contract terms are all by enquiry, with zero public quotes. Unverified.",
+ "sz-center":"No verifiable quote for in-mall shops or kiosks; pop-up platform prices lack a stated period and cannot be converted. Unverified.",
+ "sz-eslite":"Centralised leasing and buying approval; prices unpublished, zero quotes. Unverified."
+};
+var STRENGTH_EN = {"弱":"weak","中":"medium","中弱":"medium-weak","中好":"medium-good","中好（分面积档）":"medium-good (by floorplate)","中（形态混杂）":"medium (mixed formats)","无公开证据":"no public evidence"};
+var FORMATS = {
+ zh:{pop:"三个月快闪测试",kiosk:"商场中岛/专柜",street:"街边店长租",stall:"市集摊位先行",showroom:"样品间 + 线上成交"},
+ en:{pop:"Three-month pop-up test",kiosk:"Mall kiosk / concession",street:"High-street lease",stall:"Market stall first",showroom:"Showroom + online sales"}
+};
+var FIELD = {
+ zh:[
+  ["weekday","工作日白天走一遍","记录路过、停留、进店的人各占多少；你的目标客群在不在这条街上。"],
+  ["weekend","周末或傍晚再走一遍","和工作日对比：人流是变多还是变样？停留感还在吗？"],
+  ["neighbours","数同类与互补店","同类店是带流量还是已经内卷？记下它们的客流状态和空铺。"],
+  ["space","看街道空间","树荫、座椅、店面可见度、街道整洁与气质——人愿不愿意在这里慢下来。"],
+  ["rent","询价：租金与合同","向招商或房东确认月租、抽成、租期与进场审核条件，替代未核实的租金带。"],
+  ["entry","确认进场门槛","风貌/招商审核对你的品类和品牌声量到底卡不卡，拿到明确答复。"]],
+ en:[
+  ["weekday","Walk it on a weekday","Note how many people pass, dwell and enter — and whether your customers are actually on this street."],
+  ["weekend","Walk it again at the weekend or dusk","Compare with the weekday: more people, or different people? Does the dwell survive?"],
+  ["neighbours","Count peers and complements","Do similar shops bring footfall or just crowd each other out? Note their trade and any vacancies."],
+  ["space","Read the street space","Shade, seating, shopfront visibility, tidiness and character — will people slow down here?"],
+  ["rent","Enquire: rent and terms","Confirm monthly rent, revenue share, lease length and approval conditions with the landlord or leasing team, replacing the unverified band."],
+  ["entry","Confirm the entry threshold","Get a straight answer on whether heritage or leasing approval blocks your category and brand profile."]]
+};
+var OPTIONS = {
+ cat:[["stationery-homeware","文具家居综合","Stationery & homeware"],["sofa-only","只卖沙发/大件家具","Sofas / large furniture only"],["student-stationery","平价学生文具手账","Budget student stationery"],["premium-fragrance","高端香氛家居礼品","Premium fragrance & gifting"],["tourist-souvenir","游客文创纪念品","Tourist cultural souvenirs"],["community-daily","社区日常家居杂货","Neighbourhood daily homeware"]],
+ aud:[["young","年轻租房人群","Young renters"],["student","学生","Students"],["family","中产家庭","Middle-class households"],["gift","送礼人群","Gift buyers"],["tourist","游客","Visitors"],["local","本地社区居民","Local residents"]],
+ price:[["budget","平价","Budget"],["mid","中端","Mid-range"],["premium","高端","Premium"]],
+ buy:[["browse","逛到才买 · 浏览停留","Browsing-led"],["destination","专程来买","Destination trips"],["repeat","高频复购","Frequent repeat buys"],["gift","送礼为主","Gifting-led"]],
+ format:[["pop","快闪店（先测三个月）","Pop-up (three-month test)"],["kiosk","商场中岛/专柜","Mall kiosk / concession"],["street","街边店长租","High-street lease"],["stall","市集摊位","Market stall"],["showroom","样品间 + 线上成交","Showroom + online sales"]],
+ flow:[["local","本地复购为主","Mostly local repeat"],["tourist","游客为主","Mostly visitors"],["mixed","混合","A mix"]]
+};
+var STYLES = [["quiet","安静文艺","Quiet & literary"],["playful","活泼有趣","Playful"],["minimal","极简克制","Minimal"],["craft","手作温度","Handmade warmth"],["bold","大胆潮流","Bold & streetwise"],["heritage","在地文化","Local heritage"]];
+var COLOURS = [["#2e4a62","黛青","Ink blue"],["#c4503c","砖红","Brick red"],["#2e9e7b","电车绿","Tram green"],["#f2c230","标线黄","Signal yellow"],["#e8e2d4","纸白","Paper white"],["#232323","墨黑","Ink black"],["#d9a7b0","樱粉","Blossom pink"],["#7a8b6f","苔绿","Moss green"]];
+
+/* ================= state ================= */
+var lang = (new URLSearchParams(location.search).get("lang")==="en") ? "en" : "zh";
+var state = {
+ presetId:"stationery-homeware", customised:false,
+ cat:"stationery-homeware", aud:"gift", price:"mid", buy:"browse", format:"pop", flow:"mixed",
+ styles:["quiet"], colours:["#2e4a62"], area:40, budget:{Melbourne:4500,"苏州":18000},
+ city:"Melbourne", detailId:null, weights:null, fieldDistrict:null, fieldDone:{},
+ cmpA:"stationery-homeware", cmpB:"sofa-only", entered:false
+};
+function $(id){return document.getElementById(id)}
+function t(){return T[lang]}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function fmt(n){return Math.round(n).toLocaleString("en-AU")}
+function round1(x){var n=x*10,f=Math.floor(n),d=n-f;
+ if(Math.abs(d-0.5)<1e-9) return (f%2===0?f:f+1)/10;
+ return Math.round(n)/10}
+function preset(id){return MODEL.presets.filter(function(p){return p.id===id})[0]}
+function district(id){return MODEL.districts.filter(function(d){return d.id===id})[0]}
+function dName(d){return lang==="en"?DISTRICT_EN[d.id].name:d.name}
+function pName(p){return lang==="en"?PRESET_EN[p.id].name:p.name}
+function brandName(){return state.customised?t().customName:pName(preset(state.presetId))}
+
+/* ================= scoring (port of scoring.py v2) ================= */
+function currentWeights(){
+ if(state.weights) return state.weights;
+ var w = Object.assign({}, preset(state.cat).weights);
+ if(state.customised){
+  var adj = {
+   aud:{young:{youth_student:6,premium:-3},student:{youth_student:8,affordability:4,premium:-4},
+        family:{local_repeat:5,premium:3,daily:3},gift:{premium:4,tourist:3,dwell:3},
+        tourist:{tourist:8,anchor:4,local_repeat:-5},local:{local_repeat:7,daily:5,tourist:-5}},
+   price:{budget:{affordability:7,premium:-6},mid:{},premium:{premium:9,affordability:-5,differentiation:3}},
+   buy:{browse:{dwell:6,cluster:4},destination:{transport:4,large_format:4,anchor:-2},
+        repeat:{local_repeat:7,daily:5},gift:{premium:4,dwell:3,tourist:2}},
+   format:{pop:{anchor:4,entry_ease:4,affordability:3},kiosk:{anchor:6,entry_ease:3,dwell:-3},
+           street:{dwell:4,local_repeat:3,affordability:2},stall:{affordability:7,anchor:3,entry_ease:3},
+           showroom:{large_format:6,transport:4,tourist:-4,dwell:-3}},
+   flow:{local:{local_repeat:6,tourist:-5},tourist:{tourist:7,local_repeat:-5},mixed:{}}
+  };
+  [["aud",state.aud],["price",state.price],["buy",state.buy],["format",state.format],["flow",state.flow]].forEach(function(pair){
+   var m = adj[pair[0]][pair[1]]||{};
+   Object.keys(m).forEach(function(k){w[k]=Math.max(0,(w[k]||0)+m[k])});
+  });
+  state.styles.forEach(function(s){
+   var m={quiet:{dwell:3,cluster:2},playful:{youth_student:3,tourist:2},minimal:{premium:3,differentiation:2},
+          craft:{cluster:3,differentiation:3},bold:{youth_student:3,premium:2},heritage:{tourist:3,cluster:2,differentiation:3}}[s]||{};
+   Object.keys(m).forEach(function(k){w[k]=Math.max(0,(w[k]||0)+m[k])});
+  });
+ }
+ var sum = DIMS.reduce(function(a,k){return a+(w[k]||0)},0)||1;
+ DIMS.forEach(function(k){w[k]=(w[k]||0)*100/sum});
+ return w;
+}
+function confidenceOf(d, fieldBoost){
+ var ci = Object.assign({}, d.confidence_inputs);
+ if(fieldBoost){
+  ci.field_observation = fieldBoost.field;
+  ci.rent_entry_verification = Math.max(ci.rent_entry_verification, fieldBoost.rent);
+ }
+ return round1(ci.evidence_completeness*0.35 + ci.recency*0.15 + ci.field_observation*0.20 + ci.rent_entry_verification*0.30);
+}
+function rentAssess(d, area, budget){
+ var rb = MODEL.rent_bands[d.id], band = rb.band;
+ if(!band && rb.size_tiers){
+  for(var i=0;i<rb.size_tiers.length;i++){ if(area<=rb.size_tiers[i][0]){band=rb.size_tiers[i][1];break} }
+ }
+ if(!band) return {verdict:"unknown",estLow:null,estHigh:null};
+ var lo,hi;
+ if(d.city==="Melbourne"){lo=band[0]*area/12;hi=band[1]*area/12}else{lo=band[0]*area;hi=band[1]*area}
+ lo=Math.round(lo);hi=Math.round(hi);
+ var verdict = lo>budget*1.3 ? "unaffordable" : (hi>budget ? "tight" : "ok");
+ return {verdict:verdict,estLow:lo,estHigh:hi};
+}
+function evaluate(brandId, d, opts){
+ opts = opts||{};
+ var p = preset(brandId);
+ var weights = opts.weights || p.weights;
+ var area = opts.area!=null?opts.area:p.rent.area_sqm;
+ var budget = opts.budget!=null?opts.budget:p.rent.budget[d.city];
+ var fit = round1(DIMS.reduce(function(a,k){return a+d.scores[k]*(weights[k]||0)},0)/5);
+ var conf = confidenceOf(d, opts.fieldBoost);
+ var index = round1(0.4*fit + 0.6*fit*conf/100);
+ var rent = rentAssess(d, area, budget);
+ var vetoes = p.veto_rules.filter(function(r){return d.scores[r.dimension]<=r.threshold});
+ if(rent.verdict!=="unknown") vetoes = vetoes.filter(function(v){return v.dimension!=="affordability"});
+ if(rent.verdict==="unaffordable") vetoes = vetoes.concat([{dimension:"rent_burden"}]);
+ if(rent.verdict==="tight") index = round1(index-5);
+ var status = vetoes.length ? "veto" : fit<70 ? "no" : conf>=75 ? "land" : "visit";
+ var contrib = DIMS.filter(function(k){return (weights[k]||0)>0})
+   .map(function(k){return [d.scores[k]*(weights[k]||0),k]}).sort(function(a,b){return b[0]-a[0]});
+ var weak = DIMS.filter(function(k){return (weights[k]||0)>=8})
+   .map(function(k){return [d.scores[k],k]}).sort(function(a,b){return a[0]-b[0]});
+ return {d:d,fit:fit,conf:conf,index:index,rent:rent,vetoes:vetoes,status:status,
+         top:contrib.slice(0,3).map(function(x){return x[1]}),
+         weak:weak.filter(function(x){return x[0]<=2.5}).slice(0,2),
+         area:area,budget:budget};
+}
+function ranked(brandId, city, opts){
+ var order={land:0,visit:1,no:2,veto:3};
+ return MODEL.districts.filter(function(d){return d.city===city})
+  .map(function(d){return evaluate(brandId,d,opts)})
+  .sort(function(a,b){return order[a.status]-order[b.status] || b.index-a.index});
+}
+function myOpts(){
+ return {weights:currentWeights(), area:state.area, budget:state.budget[state.city]};
+}
+function myRanked(){return ranked(state.cat, state.city, myOpts())}
+
+/* ================= rendering ================= */
+function statusTag(st){
+ var m={visit:["visit",t().stVisit],land:["land",t().stLand],no:["no",t().stNo],veto:["veto",t().stVeto]};
+ return '<span class="tag '+m[st][0]+'">'+m[st][1]+'</span>';
+}
+function rentTag(v){
+ var m={ok:t().rentOk,tight:t().rentTight,unknown:t().rentUnknown,unaffordable:t().rentUnaffordable};
+ return '<span class="tag rent-'+v+'">'+m[v]+'</span>';
+}
+function renderPresets(){
+ $("presetGrid").innerHTML = MODEL.presets.map(function(p,i){
+  return '<button class="preset'+(!state.customised&&state.presetId===p.id?" on":"")+'" onclick="pickPreset(\''+p.id+'\')">'+
+   '<span class="no">0'+(i+1)+'</span><span class="dot"></span><h3>'+esc(pName(p))+'</h3><p>'+
+   esc(lang==="en"?PRESET_EN[p.id].profile:p.profile)+'</p></button>';
+ }).join("");
+}
+function fillSelect(id, opts, val){
+ $(id).innerHTML = opts.map(function(o){
+  return '<option value="'+o[0]+'"'+(o[0]===val?" selected":"")+'>'+esc(lang==="en"?o[2]:o[1])+'</option>';
+ }).join("");
+}
+function renderCustom(){
+ fillSelect("fCat",OPTIONS.cat,state.cat); fillSelect("fAud",OPTIONS.aud,state.aud);
+ fillSelect("fPrice",OPTIONS.price,state.price); fillSelect("fBuy",OPTIONS.buy,state.buy);
+ fillSelect("fFormat",OPTIONS.format,state.format); fillSelect("fFlow",OPTIONS.flow,state.flow);
+ $("fArea").value = state.area;
+ $("fBudgetLab").textContent = state.city==="Melbourne"?t().budgetMel:t().budgetSz;
+ $("fBudget").value = state.budget[state.city];
+ $("styleChips").innerHTML = STYLES.map(function(s){
+  return '<button class="chip'+(state.styles.indexOf(s[0])>=0?" on":"")+'" onclick="toggleStyle(\''+s[0]+'\')">'+esc(lang==="en"?s[2]:s[1])+'</button>';
+ }).join("");
+ $("swatches").innerHTML = COLOURS.map(function(c){
+  return '<button class="sw'+(state.colours.indexOf(c[0])>=0?" on":"")+'" style="background:'+c[0]+'" title="'+esc(lang==="en"?c[2]:c[1])+'" aria-label="'+esc(lang==="en"?c[2]:c[1])+'" onclick="toggleColour(\''+c[0]+'\')"></button>';
+ }).join("");
+ renderEcho();
+}
+function optLabel(list,val){var o=list.filter(function(x){return x[0]===val})[0];return o?(lang==="en"?o[2]:o[1]):val}
+function renderEcho(){
+ var styleNames = state.styles.map(function(s){return optLabel(STYLES,s)}).join(lang==="en"?", ":"、") || "—";
+ var colourNames = state.colours.map(function(c){return optLabel(COLOURS,c)}).join(lang==="en"?", ":"、") || "—";
+ var cur = state.city==="Melbourne"?"A$":"¥";
+ $("echo").innerHTML = esc(t().echoPre)+"<b>"+esc(optLabel(OPTIONS.cat,state.cat))+"</b>"+esc(t().echoMid)+
+  "<b>"+esc(optLabel(OPTIONS.aud,state.aud))+"</b>"+esc(t().echoPrice)+"<b>"+esc(optLabel(OPTIONS.price,state.price))+"</b>"+
+  (lang==="en"?"":"，")+"<b>"+esc(optLabel(OPTIONS.buy,state.buy))+"</b>"+esc(lang==="en"?t().echoBuy:"为主，形态偏向")+
+  "<b>"+esc(optLabel(OPTIONS.format,state.format))+"</b>"+esc(lang==="en"?t().echoFlow:"，客流")+
+  "<b>"+esc(optLabel(OPTIONS.flow,state.flow))+"</b>"+esc(lang==="en"?t().echoPrice:"，气质")+
+  "<b>"+esc(styleNames)+"</b> · <b>"+esc(colourNames)+"</b> · "+state.area+esc(t().sqm)+" · "+cur+fmt(state.budget[state.city])+esc(t().perMonth);
+}
+function renderCities(){
+ $("cityRow").innerHTML = ["Melbourne","苏州"].map(function(c){
+  return '<button class="'+(state.city===c?"on":"")+'" onclick="pickCity(\''+c+'\')">'+esc(t().cities[c])+
+   '<small class="cond">'+t().citySub[c]+'</small></button>';
+ }).join("");
+ document.documentElement.style.setProperty("--accent", state.city==="Melbourne"?"#f2c230":"#e0654f");
+}
+var NODEPOS = {
+ Melbourne:{"mel-footscray":[90,210],"mel-brunswick":[250,80],"mel-fitzroy":[430,105],"mel-carlton":[520,190],"mel-cbd":[395,265],"mel-chapel":[640,300]},
+ "苏州":{"sz-shiquan":[300,300],"sz-pingjiang":[470,110],"sz-guanqian":[330,190],"sz-cangjie":[585,175],"sz-center":[700,110],"sz-eslite":[660,300]}
+};
+function renderMap(rows){
+ var pos = NODEPOS[state.city], W=800,H=380;
+ var pts = rows.map(function(r){return pos[r.d.id]});
+ var path = pts.map(function(p,i){return (i?"L":"M")+p[0]+" "+p[1]}).join(" ");
+ var grid="";
+ for(var x=0;x<=W;x+=80) grid+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="'+H+'" stroke="#223148" stroke-width="1"/>';
+ for(var y=0;y<=H;y+=76) grid+='<line x1="0" y1="'+y+'" x2="'+W+'" y2="'+y+'" stroke="#223148" stroke-width="1"/>';
+ var nodes = rows.map(function(r,i){
+  var p=pos[r.d.id], good=(r.status==="visit"||r.status==="land"), dim=(r.status==="veto"||r.status==="no");
+  var col = r.status==="veto" ? "#c4503c" : good ? "var(--accent)" : "#6d8095";
+  var pin = i===0 && good ? '<g transform="translate('+p[0]+','+(p[1]-64)+')"><circle r="17" fill="none" stroke="var(--accent)" stroke-width="4"/><circle r="4" fill="var(--accent)"/><line y1="17" y2="42" stroke="var(--accent)" stroke-width="4"/><circle cy="46" r="3.5" fill="var(--accent)"/></g>' : "";
+  var label = dName(r.d).split("—")[0].trim();
+  if(label.length>26) label=label.slice(0,25)+"…";
+  return '<g class="node '+(good?"lit":"")+(dim?" dimmed":"")+'" onclick="openDetail(\''+r.d.id+'\')" tabindex="0" role="button" aria-label="'+esc(dName(r.d))+'">'+
+   pin+'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(i===0?13:10)+'" fill="#10151c" stroke="'+col+'" stroke-width="3.5"/>'+
+   '<text x="'+p[0]+'" y="'+(p[1]+34)+'" text-anchor="middle">'+esc(label)+'</text>'+
+   '<text class="fit" x="'+p[0]+'" y="'+(p[1]+52)+'" text-anchor="middle">'+t().fit+" "+r.fit.toFixed(1)+'</text></g>';
+ }).join("");
+ $("mapSvg").innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" role="img">'+grid+
+  '<path d="'+path+'" fill="none" stroke="#3a4d66" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>'+nodes+'</svg>';
+}
+function renderResults(){
+ renderCities();
+ var rows = myRanked();
+ $("resultsLede").textContent = t().resultsLede(brandName());
+ renderMap(rows);
+ var top = rows[0], anyGood = rows.some(function(r){return r.status==="visit"||r.status==="land"});
+ $("verdict").innerHTML = anyGood
+   ? t().verdictTop(brandName(), t().cities[state.city], dName(top.d), top.fit.toFixed(1))
+   : t().verdictNone(brandName(), t().cities[state.city]);
+ $("rankList").innerHTML = rows.map(function(r,i){
+  var reasons = r.top.map(function(k){return DIMNAME[lang][k]}).join(lang==="en"?" · ":"、");
+  var homo = r.d.scores.differentiation<=2.5 && (currentWeights().differentiation||0)>=6
+    ? ' · <span style="color:#e08a7a">'+t().homo+'</span>' : "";
+  return '<button class="stop '+(r.status==="visit"||r.status==="land"?"good":"")+(r.status==="veto"?" vetoed":"")+'" onclick="openDetail(\''+r.d.id+'\')">'+
+   '<span class="rail"><span class="ball">'+(i+1)+'</span></span>'+
+   '<span><h3>'+esc(dName(r.d))+'</h3><span class="tagrow">'+statusTag(r.status)+rentTag(r.rent.verdict)+'</span>'+
+   '<span class="meta">'+esc(reasons)+homo+'</span></span>'+
+   '<span class="scores"><span class="idx">'+r.index.toFixed(1)+'</span><span class="idxlab" style="display:block">'+t().indexLab+
+   '<br>'+t().fit+" "+r.fit.toFixed(1)+" · "+t().conf+" "+r.conf.toFixed(1)+'</span></span></button>';
+ }).join("");
+ renderWeights();
+ if(state.detailId && district(state.detailId).city===state.city) renderDetail();
+ else $("detailBox").innerHTML="";
+}
+var WKEYS = ["dwell","cluster","local_repeat","tourist","premium","affordability","youth_student","daily","large_format","anchor"];
+function renderWeights(){
+ var w = currentWeights();
+ $("weightGrid").innerHTML = WKEYS.map(function(k){
+  return '<div class="wrow"><span>'+esc(DIMNAME[lang][k])+'</span>'+
+   '<input type="range" min="0" max="30" step="1" value="'+Math.round(w[k]||0)+'" aria-label="'+esc(DIMNAME[lang][k])+'" oninput="setWeight(\''+k+'\',this.value)">'+
+   '<output>'+Math.round(w[k]||0)+'</output></div>';
+ }).join("");
+}
+function vetoText(v){
+ if(v.dimension==="rent_burden") return lang==="en"
+   ? {reason:"Unaffordable: even the cheapest asking-sample scenario exceeds 1.3× your rent budget",change:"Raise the rent budget, shrink the floorplate, switch to a pop-up or market-stall entry, or secure a quote below the asking band"}
+   : {reason:"租不起：最便宜的挂牌情景也超预算 1.3 倍",change:"提高租金预算、减小面积、改快闪/市集低成本入口，或拿到低于挂牌带的实际报价"};
+ if(lang==="en") return VETO_EN[v.dimension]||{reason:v.dimension,change:""};
+ return {reason:v.reason,change:v.change};
+}
+function suggestedFormat(r){
+ if(r.status==="veto"||r.status==="no") return FORMATS[lang].showroom;
+ if(state.format) return FORMATS[lang][state.format];
+ return FORMATS[lang].pop;
+}
+function renderDetail(){
+ var d = district(state.detailId);
+ var r = evaluate(state.cat, d, myOpts());
+ var cur = d.city==="Melbourne"?"A$":"¥";
+ var rb = MODEL.rent_bands[d.id];
+ var rentHtml;
+ if(r.rent.verdict==="unknown"){
+  rentHtml = "<b>"+t().rentUnknown+"</b> — "+esc(t().rentUnknownTxt(cur,fmt(r.budget),r.area));
+ }else{
+  var lab = {ok:t().rentOk,tight:t().rentTight,unaffordable:t().rentUnaffordable}[r.rent.verdict];
+  rentHtml = "<b>"+lab+"</b> — "+esc(t().estRent(cur,fmt(r.rent.estLow),fmt(r.rent.estHigh),r.area,fmt(r.budget)));
+ }
+ var basis = lang==="en" ? RENT_BASIS_EN[d.id] : rb.basis;
+ var strength = lang==="en" ? (STRENGTH_EN[rb.strength]||rb.strength) : rb.strength;
+ rentHtml += '<span class="src">'+esc(t().rentSrc(rb.n,strength,basis))+'</span>';
+ var w = currentWeights();
+ var dimRows = DIMS.slice().sort(function(a,b){return (w[b]||0)-(w[a]||0)}).map(function(k){
+  var s=d.scores[k];
+  return '<div class="dimbar'+(s<=2.5&&(w[k]||0)>=8?" weak":"")+'"><span>'+esc(DIMNAME[lang][k])+
+   ' <span class="wt">×'+Math.round(w[k]||0)+'</span></span><span class="track"><span class="fill" style="width:'+(s/5*100)+'%"></span></span>'+
+   '<span class="val">'+s.toFixed(1)+'</span></div>';
+ }).join("");
+ var why = r.top.map(function(k){
+   return "<li><b>"+esc(DIMNAME[lang][k])+"</b> "+d.scores[k].toFixed(1)+"/5</li>"}).join("");
+ var risks = r.weak.length
+   ? r.weak.map(function(x){return "<li><b>"+esc(DIMNAME[lang][x[1]])+"</b> "+t().weak+" ("+x[0].toFixed(1)+"/5)</li>"}).join("")
+   : "<li>"+t().noWeak+"</li>";
+ if(d.scores.differentiation<=2.5) risks += "<li><b>"+t().homo+"</b> ("+d.scores.differentiation.toFixed(1)+"/5)</li>";
+ var vetoHtml = r.vetoes.length
+   ? '<h4>'+t().vetoH+'</h4><ul>'+r.vetoes.map(function(v){return "<li>"+esc(vetoText(v).reason)+"</li>"}).join("")+"</ul>"+
+     '<h4>'+t().changeH+'</h4><ul>'+r.vetoes.map(function(v){return "<li>"+esc(vetoText(v).change)+"</li>"}).join("")+"</ul>"
+   : "";
+ var seg = lang==="en"?DISTRICT_EN[d.id].segment:d.segment;
+ var typo = lang==="en"?DISTRICT_EN[d.id].typology:d.typology;
+ var ev = lang==="en"?DISTRICT_EN[d.id].evidence:d.evidence;
+ $("detailBox").innerHTML = '<div class="detail" id="detailCard">'+
+  '<p class="seg mono">'+esc(t().cities[d.city])+" · "+esc(seg)+'</p>'+
+  '<h3>'+esc(dName(d))+statusTag(r.status)+'</h3>'+
+  '<p class="typo">'+esc(typo)+'</p>'+
+  '<div class="dscores"><div><div class="v">'+r.fit.toFixed(1)+'</div><div class="l">'+t().fit+'</div></div>'+
+  '<div><div class="v">'+r.conf.toFixed(1)+'</div><div class="l">'+t().conf+'</div></div>'+
+  '<div><div class="v">'+r.index.toFixed(1)+'</div><div class="l">'+t().index+'</div></div></div>'+
+  '<div class="dcols"><div><h4>'+t().why+'</h4><ul>'+why+'</ul>'+
+  '<h4>'+t().risks+'</h4><ul>'+risks+'</ul>'+vetoHtml+
+  '<h4>'+t().formH+'</h4><ul><li>'+esc(suggestedFormat(r))+'</li></ul></div>'+
+  '<div><h4>'+t().dimsH+'</h4>'+dimRows+'</div></div>'+
+  '<h4>'+t().rentH+'</h4><div class="rentbox'+(r.rent.verdict==="unaffordable"?" bad":"")+'">'+rentHtml+'</div>'+
+  '<p class="evidence"><b>'+t().evidenceH+'：</b>'+esc(ev)+'</p></div>';
+}
+function renderCompare(){
+ $("cmpLede").textContent = t().cmpLede(t().cities[state.city]);
+ [["cmpA",state.cmpA],["cmpB",state.cmpB]].forEach(function(pair){
+  $(pair[0]).innerHTML = MODEL.presets.map(function(p){
+   return '<option value="'+p.id+'"'+(p.id===pair[1]?" selected":"")+'>'+esc(pName(p))+'</option>'}).join("");
+ });
+ var rowsA = ranked(state.cmpA,state.city), rowsB = ranked(state.cmpB,state.city);
+ var rankIn = function(rows,id){return rows.findIndex(function(r){return r.d.id===id})+1};
+ function list(rows, other){
+  return rows.map(function(r,i){
+   var o = rankIn(other,r.d.id), diff = o-(i+1);
+   var flip = diff!==0 ? ' <span class="flip">'+(diff>0?"▲"+diff:"▼"+(-diff))+'</span>' : "";
+   return '<div class="cmprow"><span class="r">'+(i+1)+'</span><span>'+esc(dName(r.d))+flip+
+    '<small>'+esc({visit:t().stVisit,land:t().stLand,no:t().stNo,veto:t().stVeto}[r.status])+" · "+t().fit+" "+r.fit.toFixed(1)+'</small></span>'+
+    '<span class="v">'+r.index.toFixed(1)+'</span></div>';
+  }).join("");
+ }
+ $("cmpListA").innerHTML = list(rowsA,rowsB);
+ $("cmpListB").innerHTML = list(rowsB,rowsA);
+}
+function fieldBoostFor(id){
+ var done = state.fieldDone[id]||{};
+ var items = FIELD[lang].map(function(f){return f[0]});
+ var fieldItems = items.filter(function(k){return k!=="rent"&&k!=="entry"});
+ var doneField = fieldItems.filter(function(k){return done[k]}).length;
+ return {field: Math.round(doneField/fieldItems.length*100),
+         rent: done.rent ? 100 : (done.entry ? 70 : 0),
+         count: items.filter(function(k){return done[k]}).length, total: items.length};
+}
+function renderField(){
+ var rows = myRanked();
+ if(!state.fieldDistrict || district(state.fieldDistrict).city!==state.city)
+   state.fieldDistrict = rows[0].d.id;
+ var d = district(state.fieldDistrict);
+ $("fieldLede").textContent = t().fieldLede(dName(d));
+ $("fieldPick").innerHTML = rows.map(function(r){
+  return '<button class="'+(r.d.id===state.fieldDistrict?"on":"")+'" style="font-size:13.5px;padding:12px 6px;letter-spacing:.02em" onclick="pickField(\''+r.d.id+'\')">'+esc(dName(r.d).split("—")[0].trim())+'</button>';
+ }).join("");
+ var done = state.fieldDone[d.id]||{};
+ $("fieldList").innerHTML = FIELD[lang].map(function(f){
+  return '<div class="fitem'+(done[f[0]]?" done":"")+'"><label>'+
+   '<input type="checkbox" '+(done[f[0]]?"checked":"")+' onchange="toggleField(\''+f[0]+'\',this.checked)">'+
+   '<span><b>'+esc(f[1])+'</b><span>'+esc(f[2])+'</span></span></label></div>';
+ }).join("");
+ var boost = fieldBoostFor(d.id);
+ var before = evaluate(state.cat,d,myOpts());
+ var after = evaluate(state.cat,d,Object.assign({},myOpts(),{fieldBoost:boost}));
+ $("confFill").style.width = after.conf+"%";
+ $("confNow").textContent = t().confNow(before.conf.toFixed(1), after.conf.toFixed(1))+" · "+t().index+" "+before.index.toFixed(1)+" → "+after.index.toFixed(1);
+ $("fieldVerdict").innerHTML = boost.count===0 ? t().fieldNone
+   : after.status==="land" ? t().fieldDone(dName(d))
+   : t().fieldPart(boost.total-boost.count);
+}
+function cardData(){
+ var rows = myRanked();
+ var top = rows.filter(function(r){return r.status==="visit"||r.status==="land"})[0] || null;
+ var alt = rows.filter(function(r){return (r.status==="visit"||r.status==="land") && (!top||r.d.id!==top.d.id)})[0] || null;
+ return {rows:rows,top:top,alt:alt};
+}
+function rentLine(r){
+ var cur = r.d.city==="Melbourne"?"A$":"¥";
+ if(r.rent.verdict==="unknown") return t().rentUnknown+" — "+t().rentUnknownTxt(cur,fmt(r.budget),r.area);
+ var lab={ok:t().rentOk,tight:t().rentTight,unaffordable:t().rentUnaffordable}[r.rent.verdict];
+ return lab+" — "+t().estRent(cur,fmt(r.rent.estLow),fmt(r.rent.estHigh),r.area,fmt(r.budget));
+}
+function renderCard(){
+ var c = cardData();
+ var head = '<div class="chead"><div><div class="cond" style="color:#8a6d1c;font-weight:700;letter-spacing:.4em;font-size:13px">Where to Land</div>'+
+  '<h3>'+esc(t().title)+' · '+esc(t().s5k)+'</h3></div>'+
+  '<svg width="44" height="54" viewBox="0 0 120 148" aria-hidden="true"><circle cx="60" cy="60" r="33" fill="none" stroke="#c79a22" stroke-width="7"/><circle cx="60" cy="60" r="8" fill="#c79a22"/><line x1="60" y1="93" x2="60" y2="136" stroke="#c79a22" stroke-width="7"/><circle cx="60" cy="141" r="6" fill="#c79a22"/></svg></div>'+
+  '<p class="cmeta">'+t().cardBrand+"：<b>"+esc(brandName())+"</b> · "+t().cardCity+"：<b>"+esc(t().cities[state.city])+"</b></p>";
+ if(!c.top){
+  $("decisionCard").innerHTML = head+'<dl><dt>'+t().cardTop+'</dt><dd><b>'+t().cardNone+'</b></dd>'+
+   '<dt>'+t().cardNext+'</dt><dd>'+esc(t().cardNoneTxt)+'</dd></dl>';
+  return;
+ }
+ var r=c.top;
+ var risks = r.weak.length ? r.weak.map(function(x){return DIMNAME[lang][x[1]]+" "+t().weak}).join(lang==="en"?", ":"、") : t().noWeak;
+ if(r.d.scores.differentiation<=2.5) risks += (lang==="en"?"; ":"；")+t().homo;
+ $("decisionCard").innerHTML = head+'<dl>'+
+  '<dt>'+t().cardTop+'</dt><dd><b style="font-size:20px">'+esc(dName(r.d))+'</b> '+statusTag(r.status)+'<br>'+esc(suggestedFormat(r))+'</dd>'+
+  '<dt>'+t().cardScores+'</dt><dd class="mono">'+r.fit.toFixed(1)+" / "+r.conf.toFixed(1)+" / "+r.index.toFixed(1)+'</dd>'+
+  '<dt>'+t().cardRent+'</dt><dd>'+esc(rentLine(r))+'</dd>'+
+  '<dt>'+t().cardRisk+'</dt><dd>'+esc(risks)+'</dd>'+
+  (c.alt?'<dt>'+t().cardAlt+'</dt><dd>'+esc(dName(c.alt.d))+' <span class="mono">('+c.alt.index.toFixed(1)+')</span></dd>':"")+
+  '<dt>'+t().cardNext+'</dt><dd>'+esc(t().cardNextTxt)+'</dd></dl>';
+}
+function cardText(){
+ var c=cardData(), L=[];
+ L.push("# "+t().title+" Where to Land · "+t().s5k);
+ L.push(t().cardBrand+": "+brandName()+" · "+t().cardCity+": "+t().cities[state.city]);
+ if(!c.top){L.push(t().cardTop+": "+t().cardNone);L.push(t().cardNext+": "+t().cardNoneTxt);}
+ else{
+  var r=c.top;
+  L.push(t().cardTop+": "+dName(r.d)+" ("+({visit:t().stVisit,land:t().stLand}[r.status]||r.status)+") — "+suggestedFormat(r));
+  L.push(t().cardScores+": "+r.fit.toFixed(1)+" / "+r.conf.toFixed(1)+" / "+r.index.toFixed(1));
+  L.push(t().cardRent+": "+rentLine(r));
+  L.push(t().cardRisk+": "+(r.weak.length?r.weak.map(function(x){return DIMNAME[lang][x[1]]+" "+t().weak}).join(", "):t().noWeak));
+  if(c.alt)L.push(t().cardAlt+": "+dName(c.alt.d)+" ("+c.alt.index.toFixed(1)+")");
+  L.push(t().cardNext+": "+t().cardNextTxt);
+ }
+ L.push("");L.push(t().footer);
+ return L.join("\n");
+}
+
+/* ================= actions ================= */
+function enter(){state.entered=true;$("entry").style.display="none";$("app").style.display="block";go("brand");window.scrollTo(0,0)}
+var STEPIDS=["brand","results","compare","field","card"];
+function go(id){
+ STEPIDS.forEach(function(s){$("step-"+s).classList.toggle("on",s===id)});
+ $("stepNav").innerHTML = STEPIDS.map(function(s,i){
+  return '<button class="'+(s===id?"on":"")+'" onclick="go(\''+s+'\')">'+t().steps[i]+'</button>'}).join("");
+ if(id==="brand"){renderPresets();renderCustom()}
+ if(id==="results")renderResults();
+ if(id==="compare")renderCompare();
+ if(id==="field")renderField();
+ if(id==="card")renderCard();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function pickPreset(id){
+ state.presetId=id;state.cat=id;state.customised=false;state.weights=null;
+ var p=preset(id);state.area=p.rent.area_sqm;
+ state.budget={Melbourne:p.rent.budget.Melbourne,"苏州":p.rent.budget["苏州"]};
+ var defaults={"stationery-homeware":["gift","mid","browse","pop","mixed"],
+  "sofa-only":["family","premium","destination","street","local"],
+  "student-stationery":["student","budget","repeat","street","local"],
+  "premium-fragrance":["gift","premium","gift","kiosk","mixed"],
+  "tourist-souvenir":["tourist","mid","browse","pop","tourist"],
+  "community-daily":["local","budget","repeat","street","local"]}[id];
+ state.aud=defaults[0];state.price=defaults[1];state.buy=defaults[2];state.format=defaults[3];state.flow=defaults[4];
+ renderPresets();renderCustom();
+}
+function markCustom(){state.customised=true;state.weights=null;renderPresets();renderEcho()}
+function toggleStyle(s){
+ var i=state.styles.indexOf(s);
+ if(i>=0)state.styles.splice(i,1);else state.styles.push(s);
+ markCustom();renderCustom();
+}
+function toggleColour(c){
+ var i=state.colours.indexOf(c);
+ if(i>=0)state.colours.splice(i,1);else state.colours.push(c);
+ markCustom();renderCustom();
+}
+function pickCity(c){state.city=c;state.detailId=null;state.fieldDistrict=null;renderResults()}
+function openDetail(id){
+ state.detailId=id;renderDetail();
+ var el=$("detailCard");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function setWeight(k,v){
+ var w=currentWeights();w[k]=Number(v);
+ var sum=DIMS.reduce(function(a,x){return a+(w[x]||0)},0)||1;
+ DIMS.forEach(function(x){w[x]=(w[x]||0)*100/sum});
+ state.weights=w;
+ var rows=myRanked();renderMap(rows);
+ var top=rows[0],anyGood=rows.some(function(r){return r.status==="visit"||r.status==="land"});
+ $("verdict").innerHTML=anyGood?t().verdictTop(brandName(),t().cities[state.city],dName(top.d),top.fit.toFixed(1))
+   :t().verdictNone(brandName(),t().cities[state.city]);
+ $("rankList").innerHTML=rows.map(function(r,i){
+  return '<button class="stop '+(r.status==="visit"||r.status==="land"?"good":"")+(r.status==="veto"?" vetoed":"")+'" onclick="openDetail(\''+r.d.id+'\')">'+
+   '<span class="rail"><span class="ball">'+(i+1)+'</span></span><span><h3>'+esc(dName(r.d))+'</h3><span class="tagrow">'+statusTag(r.status)+rentTag(r.rent.verdict)+'</span>'+
+   '<span class="meta">'+esc(r.top.map(function(x){return DIMNAME[lang][x]}).join(lang==="en"?" · ":"、"))+'</span></span>'+
+   '<span class="scores"><span class="idx">'+r.index.toFixed(1)+'</span><span class="idxlab" style="display:block">'+t().indexLab+'<br>'+t().fit+" "+r.fit.toFixed(1)+" · "+t().conf+" "+r.conf.toFixed(1)+'</span></span></button>';
+ }).join("");
+ if(state.detailId)renderDetail();
+}
+function resetWeights(){state.weights=null;renderResults()}
+function pickField(id){state.fieldDistrict=id;renderField()}
+function toggleField(k,on){
+ if(!state.fieldDone[state.fieldDistrict])state.fieldDone[state.fieldDistrict]={};
+ state.fieldDone[state.fieldDistrict][k]=on;renderField();
+}
+function copyCard(){
+ var txt=cardText();
+ function done(){var el=$("toast");el.textContent=t().copied;el.classList.add("show");
+   setTimeout(function(){el.classList.remove("show")},2200)}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,done)}
+ else{var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();
+   try{document.execCommand("copy")}catch(e){}ta.remove();done()}
+}
+function downloadCard(){
+ var blob=new Blob([cardText()],{type:"text/markdown;charset=utf-8"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="where-to-land-decision-card.md";a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+function setLang(l){
+ lang=l;document.documentElement.lang=l==="en"?"en":"zh";
+ ["langZh","langZh2"].forEach(function(id){if($(id))$(id).classList.toggle("on",l==="zh")});
+ ["langEn","langEn2"].forEach(function(id){if($(id))$(id).classList.toggle("on",l==="en")});
+ document.querySelectorAll("[data-i18n]").forEach(function(el){
+  var v=t()[el.getAttribute("data-i18n")];if(typeof v==="string")el.textContent=v;
+ });
+ if(state.entered){
+  var cur=STEPIDS.filter(function(s){return $("step-"+s).classList.contains("on")})[0]||"brand";
+  go(cur);
+ }
+}
+/* custom form wiring */
+[["fCat","cat"],["fAud","aud"],["fPrice","price"],["fBuy","buy"],["fFormat","format"],["fFlow","flow"]].forEach(function(pair){
+ $(pair[0]).addEventListener("change",function(){state[pair[1]]=this.value;markCustom()});
+});
+$("fArea").addEventListener("input",function(){state.area=Math.max(5,Number(this.value)||5);markCustom()});
+$("fBudget").addEventListener("input",function(){state.budget[state.city]=Math.max(0,Number(this.value)||0);markCustom()});
+$("cmpA").addEventListener("change",function(){state.cmpA=this.value;renderCompare()});
+$("cmpB").addEventListener("change",function(){state.cmpB=this.value;renderCompare()});
+setLang(lang);
+</script>
+</body>
+</html>
