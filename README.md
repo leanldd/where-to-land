@@ -1,5 +1,21 @@
 # 落点 Where to Land
 
+## 观念 / 问题 / 方法 / 结果 Concept · Problem · Method · Result
+
+**观念 Concept** — 选址不是找「最热闹的街」，而是判断一个品牌与一条街区是否互相适配，以及这个判断有多少证据支撑。适配是第一印象，落位靠核实：没有实地观察，就没有「可落地」。
+Site selection is not finding the busiest street; it is judging whether a brand and a neighbourhood fit each other, and how much evidence backs that judgement. Fit is a first impression — landing requires verification: without field observation, nothing is "ready to land".
+
+**问题 Problem** — 小众文化品牌（文创、文具、家居、独立时尚）选址靠经验与感觉：街区匹配难以量化，租金判断没有来源，工具若只给排名不给理由与风险，等于把决定推回给感觉；编造的租金数字比没有数字更危险。
+Small cultural brands choose locations by experience and feel: neighbourhood fit is hard to quantify, rent judgements lack sources, rankings without reasons and risks push the decision back to intuition, and invented rent figures are worse than none.
+
+**方法 Method** — 品牌画像（卖什么、卖给谁、价格带、风格、租金预算、面积）与街区 14 个维度属性加权匹配得适配度；置信度由证据完整度、证据新旧、实地观察与租金/进场核实构成，未实地观察时封顶；决策指数 = 0.4×适配 + 0.6×（适配×置信/100），置信只决定适配分能兑现多少；另设否决门（进场门槛、形态不兼容、租金超预算 1.3 倍等）先否决再排名。租金带只来自真实挂牌样本并标注来源与日期，查不到就明示「需询价」；预算 ±30% 敏感性测试检验排名稳定性。首批样本为墨尔本与苏州各 6 个街区，按类型对照选取。
+Brand profile matched against 14 neighbourhood dimensions for fit; confidence from evidence completeness, recency, field observation and rent/entry verification, capped until visited; decision index weights verified fit above raw fit; veto gates run before ranking. Rent bands come only from real listings with sources and dates — unknown means "enquire", never invented. First samples: six districts each in Melbourne and Suzhou, chosen by typology contrast.
+
+**结果 Result** — 一个双语选址决策工具原型：给出街区排名、推荐理由、风险、租金判断与实地验证清单，模型与数据全部在本仓库可复算。所有分数都是待实地验证的假设，不是市场定论。展示链接：https://leanldd.github.io/where-to-land/
+A bilingual site-selection decision prototype: district ranking with reasons, risks, rent verdict and a field-validation checklist, with model and data fully reproducible in this repository. All scores are hypotheses pending field validation, not market verdicts. Live demo: https://leanldd.github.io/where-to-land/
+
+---
+
 **帮小品牌判断一家店、一场快闪应该落在哪条街区，以及为什么。**
 **Where should a small brand land its shop or pop-up — and why?**
 
